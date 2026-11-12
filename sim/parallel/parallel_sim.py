@@ -31,6 +31,7 @@ sys.path.insert(0, ROOT_DIR)
 from policy.actor import load_policy
 from policy.config import G1Config
 from utils.math_utils import get_gravity_orientation_batch, q_to_rom, v_to_rom
+from utils.standing_commands import make_standing_schedule, standing_initial_bounds
 
 
 COMMAND_PROFILES = ("constant_zoh", "multi_step_zoh", "smooth", "multisine", "reversals")
@@ -46,6 +47,8 @@ def dataset_paths(save_dir, profile, batch_size, samples, zoh_steps, seed, numbe
 def make_command_schedule(batch_size, queries, hold_steps, control_dt, lower, upper,
                           rng, profile="mixed", weights=PROFILE_WEIGHTS):
     """Bounded body commands on the policy clock; independent of the legacy RNG."""
+    if profile == "standing_focus":
+        return make_standing_schedule(batch_size, queries, control_dt, lower, upper, rng)
     weights = np.asarray(weights, dtype=float)
     if (weights.shape != (5,) or not np.isfinite(weights).all()
             or np.any(weights < 0) or not np.isclose(weights.sum(), 1.)):
@@ -156,7 +159,7 @@ class ParallelSim:
         self.command_profile = config.command_profile
         self.profile_weights = config.profile_weights
         self.profile_rng = np.random.default_rng(config.seed)
-        if self.batch_size < 1 or self.command_profile not in ("zoh", "mixed", *COMMAND_PROFILES):
+        if self.batch_size < 1 or self.command_profile not in ("zoh", "mixed", "standing_focus", *COMMAND_PROFILES):
             raise ValueError("positive batch_size and a recognized command_profile are required")
 
         # random seed
@@ -581,16 +584,23 @@ if __name__ == "__main__":
     parser.add_argument("--datasets", type=int, default=20)
     parser.add_argument("--seed", type=int, default=2)
     parser.add_argument("--cmd-zoh-steps", type=int, default=50, help="policy queries per command segment")
-    parser.add_argument("--command-profile", choices=("zoh", "mixed", *COMMAND_PROFILES), default="zoh")
+    parser.add_argument("--command-profile", choices=("zoh", "mixed", "standing_focus", *COMMAND_PROFILES), default="zoh")
     parser.add_argument("--profile-weights", type=float, nargs=5, default=PROFILE_WEIGHTS,
                         metavar="W", help="constant, multi-step, smooth, multisine, reversal proportions")
     parser.add_argument("--command-scale", type=float, default=1., help="fraction of existing policy command limits (0, 1]")
+    parser.add_argument("--initial-joint-jitter", type=float, default=None,
+                        help="joint-position perturbation in radians, with half as much base-height and twice as much velocity variation; defaults to 0.02 for standing_focus, zero otherwise")
     parser.add_argument("--output-dir", type=Path, help="override the default data/data destination")
     args = parser.parse_args()
     if args.batch_size < 1 or args.datasets < 1 or not np.isfinite(args.duration) or args.duration <= 0:
         parser.error("batch size, datasets, and duration must be positive")
     if not 0 < args.command_scale <= 1 or args.cmd_zoh_steps < 1:
         parser.error("command scale must be in (0, 1] and ZOH steps must be positive")
+    initial_jitter = args.initial_joint_jitter
+    if initial_jitter is None:
+        initial_jitter = .02 if args.command_profile == "standing_focus" else 0.
+    if not np.isfinite(initial_jitter) or initial_jitter < 0:
+        parser.error("initial joint jitter must be finite and nonnegative")
     legacy_dir = Path(ROOT_DIR) / "data" / "data"
 
     # print the device being used
@@ -629,6 +639,7 @@ if __name__ == "__main__":
         cmd_ub=G1Config().cmd_scale * args.command_scale,
         command_profile=args.command_profile,
         profile_weights=tuple(args.profile_weights),
+        **standing_initial_bounds(G1Config(), initial_jitter),
     )
 
     # create the rollout instance; T counts logged samples, incl. the initial state
@@ -638,13 +649,15 @@ if __name__ == "__main__":
         parser.error("duration must be a positive multiple of the logging period")
     metadata = dict(
         schema_version=2, command_profile=args.command_profile,
+        initial_joint_jitter_rad=initial_jitter,
         profile_weights=list(args.profile_weights),
         cmd_lb=r.cmd_lb.cpu().tolist(), cmd_ub=r.cmd_ub.cpu().tolist(),
         robot_config={key: value.tolist() if isinstance(value, np.ndarray) else value
                       for key, value in vars(r.robot_cfg).items()},
         initial_bounds={name: getattr(r, name).cpu().tolist() for name in ("q_lb", "q_ub", "v_lb", "v_ub")},
         sha256={name: hashlib.sha256(Path(path).read_bytes()).hexdigest()
-                for name, path in (("model", xml_path), ("policy", policy_path), ("generator", __file__))},
+                for name, path in (("model", xml_path), ("policy", policy_path), ("generator", __file__),
+                                   ("standing_commands", Path(ROOT_DIR) / "utils/standing_commands.py"))},
         versions=dict(python=sys.version, numpy=np.__version__, torch=torch.__version__,
                       mujoco=mujoco.__version__, mujoco_warp=mjwarp.__version__, warp=wp.__version__),
         device=torch.cuda.get_device_name(0), coordinates="world qpos; world linear/body angular qvel; body commands",

@@ -157,6 +157,14 @@ python -u sim/parallel/parallel_sim.py --command-profile mixed \
   --batch-size 100 --duration 6 --datasets 1 --cmd-zoh-steps 50 \
   --command-scale 0.5 --seed 2
 ```
+
+`--command-profile standing_focus` collects long standing holds, small standing
+commands, abrupt stops, braking, repeated restarts, and commands on both sides
+of the policy's 0.05 standing threshold. This profile defaults to small initial
+joint, height, and velocity variations; `--initial-joint-jitter 0` disables them.
+The persistent GPU0 experiment that combines these recordings with broader motion
+data and continues KCF training toward 10–20 seconds is described in
+[`KCF_MPC/README.md`](KCF_MPC/README.md).
 The default mix is 30% `constant_zoh` (one command for the entire trajectory),
 25% `multi_step_zoh`, 20% `smooth`, 15% `multisine`, and 10% `reversals`.
 `--profile-weights` accepts five proportions in that order; each profile can also
