@@ -1,0 +1,26 @@
+cssselect>=1.2.0; python_version >= '3.14'
+fastmcp>=4.1.6
+jeepney>=0.8.0
+loguru>=0.7.0
+lxml>=6.0; python_version >= '3.14'
+mcp>=2.3.0
+numpy>=1.21.2; python_version >= '3.14'
+packaging>=20.3; python_version >= '3.14'
+pillow<14.0.0,>=13.0.0
+prefab-ui>=0.20.1
+pydantic<3.0.0,>=2.13.4
+pyparsing>=3.0.9; python_version >= '3.14'
+pyserial>=3.4; python_version >= '3.14'
+pyyaml<7.0.0,>=6.0.0
+scour<0.38,>=0.37
+tinycss2>=1.0.1; python_version >= '3.14'
+Pillow (>=7.0.0)
+cssselect (>=1.2.0,<2.0.0)
+lxml (>=4.5.0,<6.0.0)
+numpy (>=1.17.0,<2.0.0) ; python_version >= "3.7" and python_version < "3.10"
+numpy (>=1.21.2,<3.0.0) ; python_version >= "3.10" and python_version < "4.0"
+packaging (>=20.3)
+pySerial (>=3.4,<4.0)
+pyparsing (>=3.0.9)
+scour (>=0.37,<0.38)
+tinycss2 (>=1.0.1,<2.0.0)

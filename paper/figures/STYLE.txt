@@ -1,0 +1,44 @@
+Shared paper figure style
+
+Use paper_style.py and style.json for all subsequent figures. Keep method colors
+fixed: KCF blue #1F77B4, SI red #D62728, reference black #222222. References are dotted with round
+caps, including floor overlays. Ground dots are disks projected in the ground
+plane, with no glow, shadow, or artificial vertical displacement.
+Use light-green #A8D5BA outlines to identify physical obstacles in hardware
+snapshots, with a 0.35-point stroke at the native figure size. Keep their
+interiors transparent; do not use them as safety margins.
+
+Use Times, matching the supplied RSS LaTeX template. PDF text is typeset with
+pdflatex and the times package; Nimbus Roman is the corresponding raster font.
+Quantitative plots have compact, borderless legends inside the upper right in
+two rows, with no panel letters or baked-in captions. For two methods, stack
+KCF above SI. For trajectory plots, put KCF and SI on the first row and Reference
+on the second. Keep the legend clear of all curves.
+Hardware strips retain only (a), (b), without controller names or legends.
+Use recorded/approximate task times when registered; otherwise label video time
+explicitly. Put timestamps in a bottom corner clear of the robot's face/body.
+Export each hardware strip and each quantitative plot as an independent asset.
+Use physical units and consistent method identities.
+Display angular units with the degree symbol (LaTeX $^\circ$), never "deg".
+Disable all plot grids. Keep the background white and show all four axis spines
+as a thin box, following the user's updated preference for subsequent figures.
+
+Framework diagrams use the same Times family and KCF blue. Use pale blue for
+learned model blocks and neutral gray/white for the frozen policy and robot.
+Keep offline learning separate from online feedback. Diagram supporting text
+is at least 6.5 pt at its intended full two-column width. The TikZ source keeps
+wording/equations editable; SVG glyph outlines preserve mathematical fonts.
+
+Export PDF and PNG for each static plot, plus a GIF and numbered lossless PNG
+frames for its animation. Keep GIF speed explicitly recorded. GIFs are previews;
+the PNG sequences preserve colors and resolution for later video editing.
+
+Style changes belong in style.json/paper_style.py so they apply to future plots.
+Keep measurements, references, reference clocks and metrics independent of
+visual styling and estimated camera registration.
+
+Plot styling reference: compact serif labels in
+Figures 1 and 4 of https://arxiv.org/pdf/2005.06138 . Preserve this project's
+blue/red/black method colors, degree symbols, and grid-free axes. Use the full
+axis boxes and borderless internal legends requested with the newer reference
+https://arxiv.org/pdf/2605.03290 .

@@ -1,0 +1,8 @@
+Single higher-budget MLP tracking check: complete.
+
+Matched stop-turn-go case, 43.02 seconds, frozen MLP and accepted costs/horizon/scheduler.
+Old: 3 iterations, population 42, decay 6, elites 10; position RMSE 6.5803 cm, heading RMSE 1.8336 degrees, mean worker 9.9484 ms.
+New: 10 iterations, population 512, decay 1.25, elites 20; position RMSE 8.4870 cm, heading RMSE 2.5300 degrees, mean worker 64.9179 ms, request p99 69.7740 ms.
+All 538 completed requests exceeded 20ms. No solve failures; full episode completed.
+The larger search did not improve tracking; accepted settings were not overwritten.
+Single tuning case only; no general Monte Carlo ranking is established.

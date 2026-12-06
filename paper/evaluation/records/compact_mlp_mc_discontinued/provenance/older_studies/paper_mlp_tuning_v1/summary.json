@@ -1,0 +1,149 @@
+{
+  "purpose": "Controller tuning, not final Monte Carlo results",
+  "groups": {
+    "screen/inherited_kcf": {
+      "stage": "screen",
+      "profile": "inherited_kcf",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 43.30707597154583,
+      "heading_rmse_degrees": 7.743609382622286,
+      "worker_mean_ms": 10.048603634830782,
+      "maximum_trial_request_p99_ms": 11.97194134014353,
+      "solve_failures": 0
+    },
+    "screen/iterations5": {
+      "stage": "screen",
+      "profile": "iterations5",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 4.427350868682397,
+      "heading_rmse_degrees": 1.8147553135191696,
+      "worker_mean_ms": 12.847016185098363,
+      "maximum_trial_request_p99_ms": 17.77496975973918,
+      "solve_failures": 0
+    },
+    "screen/iterations5_wide": {
+      "stage": "screen",
+      "profile": "iterations5_wide",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 54.774888696332646,
+      "heading_rmse_degrees": 9.841155868448315,
+      "worker_mean_ms": 12.949312472512169,
+      "maximum_trial_request_p99_ms": 18.272460279549705,
+      "solve_failures": 0
+    },
+    "screen/narrow_population168_iterations7": {
+      "stage": "screen",
+      "profile": "narrow_population168_iterations7",
+      "n": 2,
+      "falls": 0,
+      "full_duration": 2,
+      "position_rmse_cm": 26.07473127353999,
+      "heading_rmse_degrees": 4.734337606437282,
+      "worker_mean_ms": 18.77480541025638,
+      "maximum_trial_request_p99_ms": 24.027226259568124,
+      "solve_failures": 0
+    },
+    "screen/population84_wide": {
+      "stage": "screen",
+      "profile": "population84_wide",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 8.616870137315223,
+      "heading_rmse_degrees": 2.217421906933805,
+      "worker_mean_ms": 10.014555456632257,
+      "maximum_trial_request_p99_ms": 11.934338360224501,
+      "solve_failures": 0
+    },
+    "screen/pose_cost_wide": {
+      "stage": "screen",
+      "profile": "pose_cost_wide",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 52.7292484433778,
+      "heading_rmse_degrees": 8.492135076660032,
+      "worker_mean_ms": 10.00421757296834,
+      "maximum_trial_request_p99_ms": 11.60116131977702,
+      "solve_failures": 0
+    },
+    "screen/si_costs_iterations5": {
+      "stage": "screen",
+      "profile": "si_costs_iterations5",
+      "n": 2,
+      "falls": 0,
+      "full_duration": 2,
+      "position_rmse_cm": 6.021397941643795,
+      "heading_rmse_degrees": 2.045276943289168,
+      "worker_mean_ms": 12.772003931206097,
+      "maximum_trial_request_p99_ms": 17.430506080236224,
+      "solve_failures": 0
+    },
+    "screen/si_costs_iterations9": {
+      "stage": "screen",
+      "profile": "si_costs_iterations9",
+      "n": 2,
+      "falls": 0,
+      "full_duration": 2,
+      "position_rmse_cm": 5.242068567853377,
+      "heading_rmse_degrees": 1.735292049525934,
+      "worker_mean_ms": 21.430264731217544,
+      "maximum_trial_request_p99_ms": 22.92525988039415,
+      "solve_failures": 0
+    },
+    "screen/si_costs_population256_iterations7": {
+      "stage": "screen",
+      "profile": "si_costs_population256_iterations7",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 6.705701045723397,
+      "heading_rmse_degrees": 2.1250060880115877,
+      "worker_mean_ms": 22.825553546802237,
+      "maximum_trial_request_p99_ms": 26.60772504048505,
+      "solve_failures": 0
+    },
+    "screen/si_costs_wide": {
+      "stage": "screen",
+      "profile": "si_costs_wide",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 4.19012982774271,
+      "heading_rmse_degrees": 1.5190752258716707,
+      "worker_mean_ms": 9.97693834945816,
+      "maximum_trial_request_p99_ms": 11.79767104003986,
+      "solve_failures": 0
+    },
+    "screen/smoother_wide": {
+      "stage": "screen",
+      "profile": "smoother_wide",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 10.30053998191809,
+      "heading_rmse_degrees": 2.2738455333093857,
+      "worker_mean_ms": 9.996487670130369,
+      "maximum_trial_request_p99_ms": 12.329170480006717,
+      "solve_failures": 0
+    },
+    "screen/wide_search": {
+      "stage": "screen",
+      "profile": "wide_search",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 13.807400054772652,
+      "heading_rmse_degrees": 3.6252371928844025,
+      "worker_mean_ms": 10.014509272806917,
+      "maximum_trial_request_p99_ms": 11.848901699886483,
+      "solve_failures": 0
+    }
+  }
+}

@@ -1,0 +1,19 @@
+Finalized MLP controller configuration
+
+Profile: si_costs_wide
+Checkpoint and architecture unchanged. Native32 GPU rollout retained.
+iCEM: 3 iterations, population 42, 10 elites, decay 6, warm_std 0.1.
+SI cost weights; all other recorded settings retained. Horizon: 20 steps at 0.02 s.
+
+| Task | Position RMSE (cm) | Heading RMSE (degrees) | Worker mean (ms) |
+|---|---:|---:|---:|
+| fixed | 3.70 | 1.71 | 10.00 |
+| rounded_square | 2.29 | 1.02 | 9.98 |
+| stop_turn_go | 6.58 | 1.83 | 9.95 |
+
+Worker mean across the three trial means: 9.98 +/- 0.03 ms. Pooled request p99: 11.67 ms. Requests above 20 ms: 0/4488.
+
+Three tuning cases, one per task. No held-out validation or 432-trial MLP Monte Carlo study has completed. These measurements must not be presented as the final paper table.
+The accepted three-iteration profile has about 10ms worker time. Higher-budget tests were retained; the completed results do not establish that increased runtime is needed for this accuracy level.
+
+All 33 tuning outcomes remain in results.csv and summary.json.

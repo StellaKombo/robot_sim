@@ -1,0 +1,22 @@
+{
+  "scope": "Read-only source and saved-result audit; no extra GPU profiling during measurement",
+  "shared_original_sources_match": {
+    "deploy_robot/kcf_mpc/mpc/icem.py": true,
+    "deploy_robot/kcf_mpc/mpc/mpc_buffered.py": true,
+    "deploy_robot/kcf_mpc/mpc/jax_networks.py": true
+  },
+  "completed_trials_checked": 11,
+  "matching_case_and_settings_checks": true,
+  "mlp_horizon": 20,
+  "state_dimension": 103,
+  "mlp_macs_per_step_linear_layers": 631296,
+  "kcf_operator_macs_per_step_linear_layers": 14026752,
+  "kcf_lift_macs_per_step_linear_layers": 655360,
+  "mlp_trainable_parameters": 636007,
+  "kcf_inference_operator_parameters": 14057728,
+  "kcf_lift_parameters": 660121,
+  "mac_count_note": "Dense linear layer multiply-accumulates only; excludes normalization, activations, projection, and KCF matrix-vector product. Does not predict wall time.",
+  "implementation_difference": "KCF custom batch kernel uses one CTA per candidate and GEMV for lifting; MLP uses population-batched dense GEMM at every sequential step.",
+  "synchronization": "Both use the same inherited solve_icem and np.asarray(packed) before finishing worker timing.",
+  "status": "No confirmed correctness or workload mismatch. Kernel efficiency remains an unprofiled optimization opportunity."
+}

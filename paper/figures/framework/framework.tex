@@ -1,0 +1,153 @@
+% Editable vector master. Compile from a folder containing assets/.
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{times}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usetikzlibrary{arrows.meta,calc}
+\pdfinfo{/Title (Koopman Control Family framework) /Author ()}
+\definecolor{kcf}{HTML}{1F77B4}
+\definecolor{ink}{HTML}{262626}
+\definecolor{muted}{HTML}{646464}
+\definecolor{bordergray}{HTML}{BBBBBB}
+\definecolor{panelgray}{HTML}{FAFAFA}
+\definecolor{modelblue}{HTML}{F0F6FB}
+\definecolor{nodeblue}{HTML}{E1EEF8}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=-1pt,
+    every node/.style={font=\fontsize{7.5}{8.3}\selectfont,text=ink,inner sep=0pt},
+    wire/.style={draw=ink,line width=.65pt,-{Stealth[length=3.3pt,width=2.7pt]},rounded corners=2pt},
+    modelwire/.style={wire,draw=kcf},
+    panel/.style={draw=bordergray,fill=panelgray,line width=.5pt,rounded corners=4pt},
+    modelpanel/.style={panel,draw=kcf,fill=modelblue,line width=.7pt},
+    block/.style={draw=ink,fill=white,line width=.6pt,rounded corners=2.3pt},
+    learned/.style={block,draw=kcf,fill=nodeblue},
+    title/.style={font=\fontsize{8.8}{10}\selectfont\bfseries,anchor=west},
+    small/.style={font=\fontsize{6.5}{7.2}\selectfont},
+    note/.style={small,text=muted},
+    mathlabel/.style={font=\fontsize{8}{9}\selectfont,fill=white,inner sep=1pt}]
+\path[use as bounding box] (0,0) rectangle (515,250);
+
+% Two clean lanes, with only the learned predictor emphasized in blue.
+\node[anchor=west,font=\fontsize{7.5}{8.2}\selectfont\bfseries] at (3,7) {OFFLINE};
+\node[anchor=west,text=muted] at (53,7) {Learn the policy-conditioned dynamics};
+\draw[panel] (2,19) rectangle (154,111);
+\draw[modelpanel] (168,19) rectangle (513,111);
+\node[title] at (10,29) {(a) Collect closed-loop transitions};
+\node[title,text=kcf] at (177,29) {(b) Learn the Koopman Control Family};
+
+% (a) Fixed policy + PD + actual simulator model; a state feedback loop.
+\draw[block] (25,47) rectangle (76,74);
+\node at (50.5,55) {Frozen policy};
+\node[font=\fontsize{10}{10}\selectfont] at (50.5,67) {$\pi$};
+\draw[wire] (7,61) -- (25,61);
+\node[mathlabel] at (14,53) {$u_k$};
+\draw[wire] (76,61) -- (103,61);
+\node[small,fill=panelgray,inner sep=1pt] at (89,54) {PD};
+\node[anchor=north west] at (104,40) {\includegraphics[width=38pt,height=57pt]{assets/simulation.png}};
+\node[small,fill=white,inner sep=1.2pt] at (123,92) {MuJoCo};
+\draw[wire] (123,97) -- (123,100) -- (50.5,100) -- (50.5,74);
+\node[small,fill=panelgray,inner sep=.5pt] at (80,94) {state feedback};
+\node[font=\fontsize{7.2}{8}\selectfont] at (77,106) {$\mathcal D=\{(x_k,u_k,x_{k+1})\}$};
+\draw[wire] (154,64) -- (168,64);
+\node[mathlabel] at (161,54) {$\mathcal D$};
+
+% (b) State-inclusive lift, a command-indexed matrix family, then projection.
+\node[mathlabel,fill=modelblue] at (179,56) {$x_k$};
+\draw[modelwire] (186,56) -- (198,56);
+\draw[learned] (198,44) rectangle (249,68);
+\node[small] at (223.5,51) {State-inclusive lift};
+\node[font=\fontsize{10}{10}\selectfont,text=kcf] at (223.5,62) {$H_\theta$};
+\draw[modelwire] (249,56) -- (266,56);
+\node[mathlabel,fill=modelblue] at (273,38) {$z_k$};
+\draw[fill=white,draw=ink,line width=.5pt] (267,43) rectangle (282,74);
+\fill[black!12] (269,45) rectangle (280,54);
+\fill[kcf!48] (269,56) rectangle (280,72);
+\node[small] at (274.5,49.5) {$\bar{x}$};
+\node[small] at (274.5,64) {$h_\theta$};
+\draw[modelwire] (282,56) -- (305,56);
+\draw[fill=white,draw=kcf,line width=.65pt] (312,56) circle (6pt);
+\node[font=\fontsize{12}{12}\selectfont] at (312,56) {$\times$};
+\draw[modelwire] (318,56) -- (348,56);
+\node[mathlabel,fill=modelblue] at (356,38) {$\widetilde z_{k+1}$};
+\draw[fill=white,draw=ink,line width=.5pt] (350,43) rectangle (363,74);
+\fill[black!12] (352,45) rectangle (361,54);
+\fill[kcf!48] (352,56) rectangle (361,72);
+\draw[modelwire] (363,56) -- (390,56);
+\node[small,fill=modelblue,inner sep=1pt] at (378,48) {$\mathcal C$};
+\draw[learned,fill=white] (390,43) rectangle (503,85);
+\node[small] at (446.5,51) {Physical projection + re-lifting};
+\node at (446.5,64) {$\widehat x_{k+1}=\mathcal P_{x_k}(\mathcal C(\widetilde z_{k+1}))$};
+\node at (446.5,77) {$z_{k+1}=H_\theta(\widehat x_{k+1})$};
+\node[mathlabel,fill=modelblue] at (181,90) {$u_k$};
+\draw[modelwire] (188,90) -- (201,90);
+\draw[learned] (201,79) rectangle (257,101);
+\node[small] at (229,85) {Command network};
+\node[text=kcf,font=\fontsize{9}{10}\selectfont] at (229,96) {$A_\phi(u_k)$};
+\draw[modelwire] (257,90) -- (298,90);
+\draw[draw=kcf,fill=white,line width=.5pt] (300,79) rectangle (324,103);
+\foreach \i in {0,1,2} {\foreach \j in {0,1,2} {
+    \pgfmathtruncatemacro{\cellshade}{18+10*\i+8*\j}
+    \fill[kcf!\cellshade] (301+7.5*\i,80+7.5*\j) rectangle ++(7,7);
+}}
+\draw[modelwire] (312,79) -- (312,62);
+\node[text=kcf,font=\fontsize{8.5}{9.5}\selectfont] at (420,96) {$\widetilde z_{k+1}=A_\phi(u_k)z_k$};
+\node[note,anchor=east] at (503,106) {Multi-step supervision};
+
+% Learned model transfers to MPC only; policy weights are never updated here.
+\node[anchor=west,font=\fontsize{7.5}{8.2}\selectfont\bfseries] at (3,129) {ONLINE};
+\node[anchor=west,text=muted] at (53,129) {Plan and execute in closed loop};
+\draw[modelwire,dashed] (341,111) -- (341,128) -- (245,128) -- (245,144);
+\node[small,text=kcf,fill=white,inner sep=1.5pt] at (301,121) {Learned model};
+
+% Task information is an objective input, not an input to the learned dynamics.
+\draw[panel,fill=white] (2,157) rectangle (71,215);
+\node[font=\fontsize{8}{8.6}\selectfont\bfseries] at (36.5,166) {Task inputs};
+\node[small] at (36.5,179) {Reference $r$};
+\node[small] at (36.5,189) {Obstacles $\mathcal O$};
+\draw[draw=ink,line width=.6pt,densely dotted] (13,207) .. controls (24,194) and (33,218) .. (47,204) .. controls (53,200) and (57,202) .. (61,199);
+\draw[draw=ink,line width=.5pt] (39,205) circle (4pt);
+\draw[wire] (71,181) -- (91,181);
+
+% (c) A single optimizer, with the learned model inside its sample-score loop.
+\draw[modelpanel,fill=white] (91,144) rectangle (303,222);
+\node[title] at (101,154) {(c) KCF iCEM-MPC};
+\draw[block] (102,170) rectangle (150,191);
+\node at (126,177) {Sample};
+\node[small] at (126,186) {commands $U$};
+\draw[modelwire] (150,181) -- (163,181);
+\draw[learned] (163,170) rectangle (216,191);
+\node at (189.5,177) {KCF rollout};
+\node[small] at (189.5,186) {predict $\widehat X$};
+\draw[modelwire] (216,181) -- (229,181);
+\draw[block] (229,170) rectangle (291,191);
+\node at (260,177) {Score candidates};
+\node[small] at (260,186) {$J(\widehat X,U;r,\mathcal O)$};
+\draw[wire] (260,191) -- (260,202) -- (126,202) -- (126,191);
+\node[small,fill=white,inner sep=1pt] at (195,202) {Refine samples using elites};
+\node[font=\fontsize{7.4}{8}\selectfont] at (197,215) {$U^*\approx\mathop{\arg\min}\nolimits_{U\in\mathcal U^N}\;J(\widehat X,U;r,\mathcal O)$};
+
+% (d) Execution with the identical frozen policy and its actual output interface.
+\draw[panel,fill=white] (334,144) rectangle (513,226);
+\node[title] at (344,154) {(d) Execute with the frozen policy};
+\draw[wire] (303,181) -- (346,181);
+\node[mathlabel] at (323,170) {$u_k$};
+\draw[block] (346,168) rectangle (395,194);
+\node at (370.5,176) {Same policy};
+\node[font=\fontsize{10}{10}\selectfont] at (370.5,187) {$\pi$};
+\draw[wire] (395,181) -- (416,181);
+\node[small,fill=white,inner sep=1pt] at (406,169) {$q^{\mathrm{des}}$};
+\draw[block] (416,173) rectangle (435,190);
+\node at (425.5,181.5) {PD};
+\draw[wire] (435,181) -- (469,181);
+\node[mathlabel] at (451,171) {$\tau$};
+\node[anchor=north west] at (470,161) {\includegraphics[width=29pt,height=62pt]{assets/hardware.png}};
+\node[small,fill=white,inner sep=1pt] at (484.5,218) {Hardware};
+\draw[wire] (469,207) -- (370.5,207) -- (370.5,194);
+\node[small,fill=white,inner sep=1pt] at (423,207) {Proprioception};
+
+% Full feedback to the planner includes robot and controller state.
+\draw[wire] (394,226) -- (394,242) -- (108,242) -- (108,222);
+\node[fill=white,inner sep=2pt] at (296,242) {Augmented state $x_k$: robot + controller state};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,55 @@
+{
+  "state": "complete",
+  "planned_trials": 1,
+  "completed_trials": 1,
+  "task": "stop_turn_go",
+  "duration_seconds": 43.02,
+  "score_start_seconds": 3.5,
+  "larger_search_fixed": true,
+  "sampler": {
+    "population": 512,
+    "iterations": 10,
+    "elites": 20,
+    "decay": 1.25,
+    "noise_beta": 3.0,
+    "initial_std": 0.25,
+    "warm_std": 0.1,
+    "reference_initialization": true,
+    "momentum": 0.1,
+    "reuse_fraction": 0.3,
+    "command_rate_limits": [
+      1.5,
+      1.5,
+      2.0
+    ]
+  },
+  "before": {
+    "position_rmse_cm": 8.486997166706727,
+    "heading_rmse_degrees": 2.529978079380185,
+    "worker_mean_ms": 64.91792021376288,
+    "request_p99_ms": 69.77398102009829,
+    "full_duration": true,
+    "outcome": "complete"
+  },
+  "after": {
+    "position_rmse_cm": 5.241495688815738,
+    "heading_rmse_degrees": 1.8228493074293612,
+    "worker_mean_ms": 66.42731841714392,
+    "request_p99_ms": 70.41648335998616,
+    "full_duration": true,
+    "outcome": "complete"
+  },
+  "request_budget_misses": 525,
+  "completed_requests": 525,
+  "position_rmse_reduction_percent": 38.240869110014856,
+  "heading_rmse_reduction_percent": 27.949995998544853,
+  "initial_state_exactly_matched": true,
+  "protected_hashes_verified": true,
+  "independently_recomputed_metrics_verified": true,
+  "only_algorithm_changes": [
+    "state_weights for position and heading",
+    "terminal_state_weights for position and heading"
+  ],
+  "recommendation": "Use these improved gains as the selected larger-search MLP configuration. Retain all outcomes and validate on held-out cases before a paper-wide performance claim.",
+  "scope": "One matched tuning case, not Monte Carlo mean/SD or held-out validation."
+}

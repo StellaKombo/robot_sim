@@ -1,0 +1,8 @@
+{
+  "selected_profile": "si_costs_wide",
+  "improved": true,
+  "finalization": "finalized_after_tuning",
+  "held_out_verified": false,
+  "user_accepted_stop_turn_go": true,
+  "selection_basis": "Lowest mean position RMSE among profiles with all three completed tuning tasks and heading RMSE no worse than inherited MLP settings. User-accepted tracking outcome. No preference for increased/decreased runtime."
+}

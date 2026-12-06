@@ -1,0 +1,9 @@
+{
+  "state": "finalized_after_tuning",
+  "completed_runs": 33,
+  "planned_runs": 36,
+  "last_run": "tune_mlp_si_costs_population256_iterations7_stop_turn_go_tune01",
+  "updated_unix": 1796273239.7563844,
+  "held_out_validation_trials": 0,
+  "reason": "User requested finalization; no further trials will launch."
+}

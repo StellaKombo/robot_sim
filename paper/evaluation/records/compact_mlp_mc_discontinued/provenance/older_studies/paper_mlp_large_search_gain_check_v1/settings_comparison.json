@@ -1,0 +1,70 @@
+{
+  "initial_state_exactly_matched": true,
+  "sampler_unchanged": true,
+  "settings_changes": [
+    {
+      "key": "jax.compilation_cache_dir",
+      "before": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v2/jax_cache",
+      "after": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_large_search_gain_check_v1/jax_cache"
+    },
+    {
+      "key": "live_trace.directory",
+      "before": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v2/source/data/data/one_check_mlp_i10_p512_d125_e20_stop_turn_go_tune01/mpc_traces",
+      "after": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_large_search_gain_check_v1/source/data/data/gain_check_mlp_pose3_i10_p512_stop_turn_go_tune01/mpc_traces"
+    },
+    {
+      "key": "state_weights",
+      "before": [
+        150.0,
+        150.0,
+        80.0,
+        80.0,
+        20.0,
+        20.0,
+        5.0,
+        100.0,
+        100.0,
+        20.0
+      ],
+      "after": [
+        450.0,
+        450.0,
+        240.0,
+        240.0,
+        20.0,
+        20.0,
+        5.0,
+        100.0,
+        100.0,
+        20.0
+      ]
+    },
+    {
+      "key": "terminal_state_weights",
+      "before": [
+        450.0,
+        450.0,
+        600.0,
+        600.0,
+        50.0,
+        50.0,
+        10.0,
+        300.0,
+        300.0,
+        60.0
+      ],
+      "after": [
+        1350.0,
+        1350.0,
+        1800.0,
+        1800.0,
+        50.0,
+        50.0,
+        10.0,
+        300.0,
+        300.0,
+        60.0
+      ]
+    }
+  ]
+}

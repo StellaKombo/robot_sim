@@ -1,0 +1,753 @@
+{
+  "state": "deleted_at_user_request",
+  "reason": "Awaiting a larger MLP checkpoint before further Monte Carlo evaluation",
+  "completed_trials": 8,
+  "planned_trials": 432,
+  "selected_configuration": {
+    "results_dir": "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43",
+    "checkpoint": "final",
+    "device": "cpu",
+    "backend": "jax",
+    "solver": "icem",
+    "icem": {
+      "population": 42,
+      "iterations": 3,
+      "elites": 10,
+      "decay": 6.0,
+      "noise_beta": 3.0,
+      "initial_std": 0.25,
+      "warm_std": 0.1,
+      "reference_initialization": true,
+      "momentum": 0.1,
+      "reuse_fraction": 0.3,
+      "command_rate_limits": [
+        1.5,
+        1.5,
+        2.0
+      ]
+    },
+    "jax": {
+      "platform": "gpu",
+      "preallocate": false,
+      "compilation_cache_dir": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_mc_final_v1/jax_cache",
+      "pinned_host_output": true,
+      "scan_unroll": 20,
+      "compiler_options": {
+        "xla_gpu_enable_command_buffer": "FUSION,CUBLAS,CUBLASLT,CUDNN,CUSTOM_CALL,CONDITIONAL,WHILE",
+        "xla_gpu_graph_min_graph_size": 1,
+        "xla_gpu_command_buffer_unroll_loops": true
+      }
+    },
+    "dtype": "float32",
+    "num_threads": 4,
+    "cpu_affinity": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "warmup": true,
+    "freeze_gc_after_warmup": true,
+    "wait_for_first_state": true,
+    "live_command_deadline": 0.02,
+    "live_plan_max_age": 0.4,
+    "live_feedback_timeout": 0.1,
+    "command_application_lead_steps": 1,
+    "live_handover": {
+      "initial_steps": 2,
+      "minimum_steps": 2,
+      "maximum_steps": 8,
+      "latency_window": 8,
+      "margin_seconds": 0.002
+    },
+    "live_trace": {
+      "enabled": true,
+      "capacity": 15000,
+      "directory": "/home/subuntu/Documents/robot_sim/KCF_MPC/logs/kcf/live_traces"
+    },
+    "horizon": 20,
+    "tracking_feature_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "state_weights": [
+      150.0,
+      150.0,
+      80.0,
+      80.0,
+      20.0,
+      20.0,
+      5.0,
+      100.0,
+      100.0,
+      20.0
+    ],
+    "terminal_state_weights": [
+      450.0,
+      450.0,
+      600.0,
+      600.0,
+      50.0,
+      50.0,
+      10.0,
+      300.0,
+      300.0,
+      60.0
+    ],
+    "input_weight": 0.2,
+    "prediction_model": "mlp",
+    "prediction_sample_period": 0.02,
+    "command_change_weights": [
+      10.0,
+      10.0,
+      10.0
+    ],
+    "single_integrator_gains": {
+      "state_weights": [
+        150.0,
+        150.0,
+        80.0,
+        80.0,
+        20.0,
+        20.0,
+        5.0,
+        100.0,
+        100.0,
+        20.0
+      ],
+      "terminal_state_weights": [
+        450.0,
+        450.0,
+        600.0,
+        600.0,
+        50.0,
+        50.0,
+        10.0,
+        300.0,
+        300.0,
+        60.0
+      ],
+      "input_weight": 0.2,
+      "command_change_weights": [
+        10.0,
+        10.0,
+        10.0
+      ],
+      "icem": {
+        "iterations": 2,
+        "warm_std": 0.1
+      },
+      "standing_hold": {
+        "heading_gain": 1.5
+      }
+    },
+    "standing_hold": {
+      "enter_position_m": 0.025,
+      "exit_position_m": 0.045,
+      "enter_heading_rad": 0.03490658503988659,
+      "exit_heading_rad": 0.05235987755982989,
+      "enter_linear_speed_mps": 0.1,
+      "enter_yaw_rate_rps": 0.2,
+      "settle_seconds": 0.02,
+      "heading_gain": 3.0,
+      "yaw_rate_damping": 0.2
+    },
+    "reference_mode": "stop_turn_go",
+    "reference_workspace": {
+      "center_xy": [
+        0.0,
+        0.0
+      ],
+      "size_xy": [
+        5.0,
+        5.0
+      ],
+      "margin": 0.5
+    },
+    "reference": [
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "reference_startup": {
+      "hold_seconds": 0.5,
+      "transition_seconds": 3.0,
+      "maximum_linear_speed": 0.4,
+      "maximum_yaw_rate": 0.6,
+      "initial_pose": null
+    },
+    "lissajous_reference": {
+      "center_xy": [
+        0.0,
+        0.0
+      ],
+      "half_width": 1.5,
+      "half_height": 0.75,
+      "omega": 0.2
+    },
+    "waypoint_reference": {
+      "times_s": [
+        0.0,
+        2.0,
+        6.0,
+        8.0,
+        12.0,
+        14.0,
+        18.0,
+        20.0
+      ],
+      "poses": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.6,
+          0.0,
+          0.0
+        ],
+        [
+          0.6,
+          0.0,
+          0.0
+        ],
+        [
+          0.6,
+          0.4,
+          0.4
+        ],
+        [
+          0.6,
+          0.4,
+          0.4
+        ],
+        [
+          0.0,
+          0.4,
+          0.0
+        ],
+        [
+          0.0,
+          0.4,
+          0.0
+        ]
+      ]
+    },
+    "rounded_square_reference": {
+      "start_pose": [
+        -0.5,
+        -1.3,
+        0.0
+      ],
+      "speed": 0.3,
+      "turn_radius": 0.5,
+      "straight_length": 1.0,
+      "clockwise": false
+    },
+    "hairpin_reference": {
+      "start_pose": [
+        -0.6,
+        -0.6,
+        0.0
+      ],
+      "speed": 0.3,
+      "turn_radius": 0.5,
+      "straight_length": 1.2,
+      "clockwise": false
+    },
+    "slalom_reference": {
+      "start_pose": [
+        -1.6,
+        -0.4,
+        0.0
+      ],
+      "speed": 0.3,
+      "turn_radius": 0.5,
+      "straight_length": 0.3,
+      "heading_amplitude": 0.7853981633974483,
+      "clockwise": false,
+      "cycles": 1,
+      "stop_seconds": 1.0
+    },
+    "stop_turn_go_reference": {
+      "start_pose": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "speed": 0.3,
+      "distance": 0.6,
+      "yaw_rate": 0.6,
+      "dwell_seconds": 1.0,
+      "turn_angles": [
+        1.5707963267948966,
+        -1.5707963267948966,
+        3.141592653589793
+      ]
+    },
+    "star_reference": {
+      "center_xy": [
+        0.0,
+        0.0
+      ],
+      "radius": 1.5,
+      "rotation": 1.5707963267948966,
+      "speed": 0.3,
+      "yaw_rate": 0.6,
+      "dwell_seconds": 0.5,
+      "clockwise": false
+    },
+    "input_lower_bounds": [
+      -0.459801,
+      -0.462779,
+      -0.944198
+    ],
+    "input_upper_bounds": [
+      0.487012,
+      0.461249,
+      0.955684
+    ],
+    "seed": 42
+  },
+  "protocol": {
+    "execution": "asynchronous_realtime",
+    "trials": 432,
+    "tasks": 8,
+    "trials_per_task": 54,
+    "horizon": 20,
+    "sample_dt": 0.02,
+    "budget_ms": 20,
+    "timing": "Completed solve worker wall time includes handover prediction, trace preparation, optimization and completed GPU-to-host output; excludes startup compilation. Request-to-completion latency is recorded separately.",
+    "aggregation": "Mean and sample SD across 432 trial-mean worker times; request p99/misses pooled over completed requests.",
+    "mlp_tuning": "Frozen compact MLP: original pose gains; iCEM3 iterations, population42, elites10, decay6, warm_std0.1. No retuning during these432 trials.",
+    "baseline_tuning": "Historical KCF and SI measurements unchanged, with their independent settings (3 and 2 iCEM iterations respectively).",
+    "prediction": "Original one-step-trained MLP recursively predicts the full 103-state vector for all 20 horizon steps, without correction or residual connection.",
+    "pairing": "Original initial states, references, speed variations, duration and sampler seeds; source SHA-256 and per-case equality checks.",
+    "hardware": "Original i9-14900HX / RTX 4080 Laptop GPU; runs collected in a later session.",
+    "failed_trials": "Falls retained, not rerun or hidden. Infrastructure failures stop the batch. Timing counts identify all attempted/completed episodes.",
+    "pilot": "Separate validation/pilot excluded from all 432 trial statistics.",
+    "execution_engine": "Same native32 GPU batching approach as historical KCF: 512-thread block per candidate, sequential horizon loop; same cooperative committed-prefix approach.",
+    "shared_code": "Same ProjectedJaxMPCBackend cost and iCEM optimizer, scheduler, timing and synchronization. Original KCF native source files unchanged.",
+    "stop_rule": "All432 cases regardless of runtime/accuracy; preserve falls. Stop only for explicit user instruction, low disk space, changed frozen inputs or infrastructure failure.",
+    "comparison": "Independently tuned end-to-end controllers; not an equal-work or model-only ablation.",
+    "tuning_provenance": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_mc_final_v1/provenance/selected_gain_sweep.json",
+    "tuning_case_scope": "Selected from a nine-trial gain sweep on three tuning cases with seeds disjoint from the MC cases. Earlier larger-search exploratory MC outcomes were inspected and retained as compact provenance.",
+    "retention": "Original verified compaction: preserve all compact trajectories and request timings, full diagnostics for replicate0 or failed episodes; losslessly gzip verbose logs.",
+    "cleanup": "Older MLP raw experiment folders removed at user request after preserving selected source/inputs and compact summaries in provenance/older_studies. KCF/SI originals and trained checkpoints preserved.",
+    "selected_architecture": "One-step-trained direct MLP:106->512->512->512->103,636007 unique trainable parameters.",
+    "supervisor": "/home/subuntu/Documents/robot_sim/paper/evaluation/mlp_final_monte_carlo.py"
+  },
+  "completed_trial_metrics": [
+    {
+      "pair": "fixed_000",
+      "mode": "fixed",
+      "replicate": 0,
+      "seed": 20264129,
+      "prediction_model": "mlp",
+      "run": "mlp_mc_final_v1_fixed_000",
+      "outcome": "complete",
+      "full_duration": true,
+      "observed_seconds": 29.99999999999425,
+      "requested_seconds": 30.0,
+      "scored_samples": 2228,
+      "position_rmse_cm": 7.192863679475122,
+      "heading_rmse_degrees": 2.0984322300638705,
+      "mean_position_error_cm": 6.738154345559286,
+      "position_p95_cm": 11.41316145101004,
+      "solve_ms": {
+        "n": 1497,
+        "mean": 10.007278412205679,
+        "sd": 0.23995920360292325,
+        "p99": 11.01011756058142,
+        "maximum": 12.042648000715417
+      },
+      "request_latency_ms": {
+        "n": 1497,
+        "mean": 10.567162507041012,
+        "sd": 0.2713611621152096,
+        "p99": 11.649135519692209,
+        "maximum": 12.76079600029334
+      },
+      "solve_budget_miss_count": 0,
+      "solve_failures": 0,
+      "policy_tick_count": 1505,
+      "handover_reasons": {
+        "buffered": 1495,
+        "reset_discard": 1,
+        "shutdown": 1
+      },
+      "physics_wall_seconds": 30.00045350000073,
+      "compact_sha256": "09ad3892cd8739bc48106976f969c0faf284cca07c951a5e3c93fefdb94d4194",
+      "source_trace_sha256": "13969b672cc67392123344c37de28bbdfee3d0e821492cae4960cc14b25a37e4",
+      "full_diagnostics_retained": true,
+      "initial_state_matches_original": true,
+      "controller_settings_match_frozen_profile": true,
+      "independently_tuned": true,
+      "pilot": false
+    },
+    {
+      "pair": "hairpin_000",
+      "mode": "hairpin",
+      "replicate": 0,
+      "seed": 20266129,
+      "prediction_model": "mlp",
+      "run": "mlp_mc_final_v1_hairpin_000",
+      "outcome": "complete",
+      "full_duration": true,
+      "observed_seconds": 32.459999999993705,
+      "requested_seconds": 32.46,
+      "scored_samples": 2897,
+      "position_rmse_cm": 2.363161125156372,
+      "heading_rmse_degrees": 1.1551057041581496,
+      "mean_position_error_cm": 2.225724982913306,
+      "position_p95_cm": 3.5580328566430266,
+      "solve_ms": {
+        "n": 1620,
+        "mean": 10.071653814800273,
+        "sd": 0.3210197777281258,
+        "p99": 11.054042770338128,
+        "maximum": 14.373824998983764
+      },
+      "request_latency_ms": {
+        "n": 1620,
+        "mean": 10.82832522097867,
+        "sd": 0.36697315260380314,
+        "p99": 11.953892060009819,
+        "maximum": 15.671188999476726
+      },
+      "solve_budget_miss_count": 0,
+      "solve_failures": 0,
+      "policy_tick_count": 1623,
+      "handover_reasons": {
+        "buffered": 1618,
+        "reset_discard": 1,
+        "shutdown": 1
+      },
+      "physics_wall_seconds": 32.46055006200004,
+      "compact_sha256": "5f48dfed73ca5756c8b3ed014b7f8adce2155c218cba0559586a490dfaf84690",
+      "source_trace_sha256": "4f3d5e32e6c41a40c6450848ae1ae614ec88cff88c4d2c8d6a276fbda3597e2c",
+      "full_diagnostics_retained": true,
+      "initial_state_matches_original": true,
+      "controller_settings_match_frozen_profile": true,
+      "independently_tuned": true,
+      "pilot": false
+    },
+    {
+      "pair": "lissajous_000",
+      "mode": "lissajous",
+      "replicate": 0,
+      "seed": 20261129,
+      "prediction_model": "mlp",
+      "run": "mlp_mc_final_v1_lissajous_000",
+      "outcome": "complete",
+      "full_duration": true,
+      "observed_seconds": 37.279999999999596,
+      "requested_seconds": 37.28,
+      "scored_samples": 3379,
+      "position_rmse_cm": 8.746800869175619,
+      "heading_rmse_degrees": 1.1570316721579912,
+      "mean_position_error_cm": 6.335710970260563,
+      "position_p95_cm": 20.745662369796484,
+      "solve_ms": {
+        "n": 1861,
+        "mean": 10.045011868874845,
+        "sd": 0.3022408371413231,
+        "p99": 11.04619899961108,
+        "maximum": 15.44538399866724
+      },
+      "request_latency_ms": {
+        "n": 1861,
+        "mean": 10.684556191290076,
+        "sd": 0.35171645414030067,
+        "p99": 11.816337198979456,
+        "maximum": 16.130764999616076
+      },
+      "solve_budget_miss_count": 0,
+      "solve_failures": 0,
+      "policy_tick_count": 1865,
+      "handover_reasons": {
+        "buffered": 1859,
+        "reset_discard": 1,
+        "shutdown": 1
+      },
+      "physics_wall_seconds": 37.28048089799995,
+      "compact_sha256": "5a781b083c0e7a9ba60d3d852262b6a16e90106bae2f07c167e6f5a697c77905",
+      "source_trace_sha256": "9b09b242f83dc6e0aea0fbdbca868e309c3993dcb61f38da02ec179fffb4a434",
+      "full_diagnostics_retained": true,
+      "initial_state_matches_original": true,
+      "controller_settings_match_frozen_profile": true,
+      "independently_tuned": true,
+      "pilot": false
+    },
+    {
+      "pair": "rounded_square_000",
+      "mode": "rounded_square",
+      "replicate": 0,
+      "seed": 20262129,
+      "prediction_model": "mlp",
+      "run": "mlp_mc_final_v1_rounded_square_000",
+      "outcome": "complete",
+      "full_duration": true,
+      "observed_seconds": 37.539999999999914,
+      "requested_seconds": 37.54,
+      "scored_samples": 3405,
+      "position_rmse_cm": 2.5978695524958226,
+      "heading_rmse_degrees": 1.2138244773735338,
+      "mean_position_error_cm": 2.4045987313280723,
+      "position_p95_cm": 4.267252860259889,
+      "solve_ms": {
+        "n": 1874,
+        "mean": 10.00993736235115,
+        "sd": 0.26502991995218395,
+        "p99": 10.95713104969036,
+        "maximum": 12.477200998546323
+      },
+      "request_latency_ms": {
+        "n": 1874,
+        "mean": 10.77502787515033,
+        "sd": 0.31755915313124816,
+        "p99": 11.91322383003353,
+        "maximum": 13.666786999237956
+      },
+      "solve_budget_miss_count": 0,
+      "solve_failures": 0,
+      "policy_tick_count": 1882,
+      "handover_reasons": {
+        "buffered": 1872,
+        "reset_discard": 1,
+        "shutdown": 1
+      },
+      "physics_wall_seconds": 37.5406401909986,
+      "compact_sha256": "31ce366ea510547a20e9ffc52a67c7836dd37a120b7caf4e818540519fc08d51",
+      "source_trace_sha256": "ed453f29cf90e08ae9ac3e31d573e3821a3a2c1123d16409de077288e1e507c1",
+      "full_diagnostics_retained": true,
+      "initial_state_matches_original": true,
+      "controller_settings_match_frozen_profile": true,
+      "independently_tuned": true,
+      "pilot": false
+    },
+    {
+      "pair": "slalom_000",
+      "mode": "slalom",
+      "replicate": 0,
+      "seed": 20267129,
+      "prediction_model": "mlp",
+      "run": "mlp_mc_final_v1_slalom_000",
+      "outcome": "complete",
+      "full_duration": true,
+      "observed_seconds": 16.3800000000018,
+      "requested_seconds": 16.38,
+      "scored_samples": 1289,
+      "position_rmse_cm": 3.595164099000253,
+      "heading_rmse_degrees": 1.1387834428849128,
+      "mean_position_error_cm": 2.677623515353742,
+      "position_p95_cm": 8.410122633576519,
+      "solve_ms": {
+        "n": 816,
+        "mean": 10.065944816126242,
+        "sd": 0.3665313367785326,
+        "p99": 11.210420750285266,
+        "maximum": 13.667554001585813
+      },
+      "request_latency_ms": {
+        "n": 816,
+        "mean": 10.86772992275254,
+        "sd": 0.4293985726528117,
+        "p99": 12.254642999050702,
+        "maximum": 14.921152000169968
+      },
+      "solve_budget_miss_count": 0,
+      "solve_failures": 0,
+      "policy_tick_count": 819,
+      "handover_reasons": {
+        "buffered": 814,
+        "reset_discard": 1,
+        "shutdown": 1
+      },
+      "physics_wall_seconds": 16.38079919499978,
+      "compact_sha256": "18bf58e24566677a1d270c1f0ec6991fc88703d13435aefde11338bad7dedc72",
+      "source_trace_sha256": "e766dc5c2f6e8b6ab2c49f0ddbd950ebe30028c6a5e7df9353bc56e73cbdd7ed",
+      "full_diagnostics_retained": true,
+      "initial_state_matches_original": true,
+      "controller_settings_match_frozen_profile": true,
+      "independently_tuned": true,
+      "pilot": false
+    },
+    {
+      "pair": "star_000",
+      "mode": "star",
+      "replicate": 0,
+      "seed": 20263129,
+      "prediction_model": "mlp",
+      "run": "mlp_mc_final_v1_star_000",
+      "outcome": "complete",
+      "full_duration": true,
+      "observed_seconds": 147.9199999999782,
+      "requested_seconds": 147.92000000000002,
+      "scored_samples": 14443,
+      "position_rmse_cm": 6.6076552846867544,
+      "heading_rmse_degrees": 2.65542359510803,
+      "mean_position_error_cm": 5.722160757563791,
+      "position_p95_cm": 12.159096624280128,
+      "solve_ms": {
+        "n": 7393,
+        "mean": 10.140481781811308,
+        "sd": 0.3492692262066228,
+        "p99": 11.427274920570198,
+        "maximum": 14.481535999948392
+      },
+      "request_latency_ms": {
+        "n": 7393,
+        "mean": 10.822807371550313,
+        "sd": 0.4072921193865833,
+        "p99": 12.314498199702939,
+        "maximum": 15.386205001050257
+      },
+      "solve_budget_miss_count": 0,
+      "solve_failures": 0,
+      "policy_tick_count": 7396,
+      "handover_reasons": {
+        "buffered": 7391,
+        "reset_discard": 1,
+        "shutdown": 1
+      },
+      "physics_wall_seconds": 147.92061216299953,
+      "compact_sha256": "6cfdad6c66f8e44c7f3942e1c0b4d7c83648d7b909890b7d8e6ea28ba483b9fe",
+      "source_trace_sha256": "7f289f470582003616a29c8275eeef9cf936ba0330f343be6548071c6050e975",
+      "full_diagnostics_retained": true,
+      "initial_state_matches_original": true,
+      "controller_settings_match_frozen_profile": true,
+      "independently_tuned": true,
+      "pilot": false
+    },
+    {
+      "pair": "stop_turn_go_000",
+      "mode": "stop_turn_go",
+      "replicate": 0,
+      "seed": 20268129,
+      "prediction_model": "mlp",
+      "run": "mlp_mc_final_v1_stop_turn_go_000",
+      "outcome": "complete",
+      "full_duration": true,
+      "observed_seconds": 43.760000000007516,
+      "requested_seconds": 43.76,
+      "scored_samples": 4027,
+      "position_rmse_cm": 8.332181049335711,
+      "heading_rmse_degrees": 2.4814137323400955,
+      "mean_position_error_cm": 7.38324159873745,
+      "position_p95_cm": 13.759538328325943,
+      "solve_ms": {
+        "n": 2185,
+        "mean": 10.055322359294307,
+        "sd": 0.264682232265382,
+        "p99": 11.067522639204979,
+        "maximum": 12.967573000423727
+      },
+      "request_latency_ms": {
+        "n": 2185,
+        "mean": 10.696765660396446,
+        "sd": 0.3065245169956525,
+        "p99": 11.841979199816706,
+        "maximum": 13.913114000388305
+      },
+      "solve_budget_miss_count": 0,
+      "solve_failures": 0,
+      "policy_tick_count": 2192,
+      "handover_reasons": {
+        "buffered": 2183,
+        "reset_discard": 1,
+        "shutdown": 1
+      },
+      "physics_wall_seconds": 43.760494741,
+      "compact_sha256": "4e3f16f1b4c4ff32370fa4109df0417d776408e1f56f52f8fdc0b76906875119",
+      "source_trace_sha256": "80ea28fb61fbeab405c8163a18e4c333c6f31eccd886ce3f4b8ccbc6a8ceacf3",
+      "full_diagnostics_retained": true,
+      "initial_state_matches_original": true,
+      "controller_settings_match_frozen_profile": true,
+      "independently_tuned": true,
+      "pilot": false
+    },
+    {
+      "pair": "waypoints_000",
+      "mode": "waypoints",
+      "replicate": 0,
+      "seed": 20265129,
+      "prediction_model": "mlp",
+      "run": "mlp_mc_final_v1_waypoints_000",
+      "outcome": "complete",
+      "full_duration": true,
+      "observed_seconds": 23.879999999997644,
+      "requested_seconds": 23.88,
+      "scored_samples": 2039,
+      "position_rmse_cm": 6.26692033368777,
+      "heading_rmse_degrees": 1.2840687929382888,
+      "mean_position_error_cm": 5.599412155799886,
+      "position_p95_cm": 9.99970325185917,
+      "solve_ms": {
+        "n": 1191,
+        "mean": 10.027468360164686,
+        "sd": 0.29987760131343755,
+        "p99": 11.203296599524036,
+        "maximum": 12.786445000529056
+      },
+      "request_latency_ms": {
+        "n": 1191,
+        "mean": 10.661731358547607,
+        "sd": 0.3243495633363419,
+        "p99": 11.89957419865095,
+        "maximum": 13.458904999424703
+      },
+      "solve_budget_miss_count": 0,
+      "solve_failures": 0,
+      "policy_tick_count": 1196,
+      "handover_reasons": {
+        "buffered": 1189,
+        "reset_discard": 1,
+        "shutdown": 1
+      },
+      "physics_wall_seconds": 23.88049459099966,
+      "compact_sha256": "fa8db6f35f9df000842590535ec05f95826d9ffb5ead0c83fa4c6c843cf846e1",
+      "source_trace_sha256": "23ece176b3b1e410591fea43bdc4d6851cf0c15ca66f6992d9b6b782137ebeea",
+      "full_diagnostics_retained": true,
+      "initial_state_matches_original": true,
+      "controller_settings_match_frozen_profile": true,
+      "independently_tuned": true,
+      "pilot": false
+    }
+  ],
+  "deleted_directory": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_mc_final_v1",
+  "original_trained_model_preserved": "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43",
+  "protected_sha256": {
+    "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43/model_final.pt": "70474ca26a9f589ffc3142325bf32fec6b66778c45b4f53f2530f2b1b4968ba2",
+    "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43/normalization.npz": "dec9c28caedbd8df34e8d5c9509cf9bd9ec70047062b9050defc17e0ecd0572c",
+    "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43/config.json": "29879a76cb7895a8181924ea2d51665cf6992a5c3337632f0b14091001b1dfd3",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mc_tracking_full_v2/stage1/balanced_54/final/summary.json": "10aaee9c9b4d68e81f480b88e3f588fc376233176e2c5216c69a59a5ba7ff2d7",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mc_tracking_full_v2/stage1/balanced_54/final/trial_metrics.csv": "15171d1fabffc467b7b2e597a13953ddee78aa40b886a87cdef48452ffcfe1bf"
+  },
+  "deleted_unix": 1796279288.1742475,
+  "deleted_logical_bytes": 187506346,
+  "free_bytes_before": 2376650752,
+  "free_bytes_after": 2568179712,
+  "freed_bytes": 191528960,
+  "protected_files_verified": true
+}

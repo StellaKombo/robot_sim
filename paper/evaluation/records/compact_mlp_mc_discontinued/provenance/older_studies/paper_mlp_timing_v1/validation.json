@@ -1,0 +1,5 @@
+{
+  "passed": false,
+  "state": "discarded",
+  "reason": "This comparison was discarded. Do not resume or report its MLP timings as a predictor-only benchmark. Prior numerical validation is retained separately."
+}

@@ -1,0 +1,10 @@
+Selected larger-search MLP gains after one matched stop-turn-go check.
+
+Search unchanged: 10 iterations, population512, decay1.25, elites20.
+Stage and terminal position/heading weights multiplied by3.
+Position RMSE: 8.486997 -> 5.241496 cm.
+Heading RMSE: 2.529978 -> 1.822849 degrees.
+Mean completed-worker time: 64.917920 -> 66.427318 ms.
+Request p99: 70.416483 ms. All 525 requests exceeded20ms; no solve failures.
+Frozen MLP weights/architecture, exact initial-state match and protected source hashes verified.
+Selected settings in selected_mpc_settings.json. One tuning case only; not held-out or full Monte Carlo.

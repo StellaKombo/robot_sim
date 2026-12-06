@@ -1,0 +1,1 @@
+One requested larger-search MLP tracking check. Frozen model; changed iCEM search settings declared in manifest.json. Runtime may exceed 20ms. Not a full Monte Carlo benchmark. All measured outcomes retained.

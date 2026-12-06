@@ -1,0 +1,11 @@
+{
+  "all_432_declared_cases_checked": true,
+  "historical_reference_and_initial_pose_settings_unchanged": true,
+  "shared_execution_settings_unchanged": true,
+  "declared_tuned_changes": [
+    "predictor/checkpoint",
+    "iCEM search settings",
+    "state and terminal tracking weights"
+  ],
+  "tuning_seeds_excluded": true
+}

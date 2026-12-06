@@ -1,0 +1,31 @@
+{
+  "state": "complete",
+  "planned_trials": 1,
+  "completed_trials": 1,
+  "task": "stop_turn_go",
+  "original": {
+    "iterations": 3,
+    "population": 42,
+    "position_rmse_cm": 6.580314932722983,
+    "heading_rmse_degrees": 1.833551121969917,
+    "worker_mean_ms": 9.948421257438868,
+    "request_p99_ms": 11.6097833601998
+  },
+  "candidate": {
+    "iterations": 5,
+    "population": 84,
+    "position_rmse_cm": 19.097026460809307,
+    "heading_rmse_degrees": 3.054972328324209,
+    "worker_mean_ms": 17.34219183380442,
+    "request_p99_ms": 18.87098021999918,
+    "request_budget_misses": 0,
+    "completed_requests": 1095
+  },
+  "initial_state_exactly_matched": true,
+  "only_algorithm_changes": [
+    "iterations",
+    "population"
+  ],
+  "recommendation": "Keep the previously accepted 3-iteration/population-42 configuration. The increased budget worsened both tracking errors in this one matched check.",
+  "scope": "One matched tuning case, not a general ranking or completed Monte Carlo experiment."
+}

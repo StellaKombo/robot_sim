@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "backend": "jax_batched_direct_mlp_fp32",
+  "device": "cuda:0",
+  "probes": 96,
+  "horizon": 20,
+  "one_step_max_normalized_difference": 1.0621472938510124e-05,
+  "rollout_max_normalized_difference": 0.00013417818991001695,
+  "population_rollout_matches_torch": true,
+  "optimizer_success": true,
+  "command_bounds_and_rate_limits_verified": true,
+  "checkpoint_sha256": "70474ca26a9f589ffc3142325bf32fec6b66778c45b4f53f2530f2b1b4968ba2"
+}

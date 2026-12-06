@@ -1,0 +1,11 @@
+{
+  "state": "stopped_mlp_faster",
+  "reason": "User requested stop if MLP is faster than matched KCF",
+  "pair": "fixed_000",
+  "completed_mlp_trials": 1,
+  "mlp_worker_mean_ms": 9.986539589176958,
+  "matched_historical_kcf_worker_mean_ms": 10.362062832895717,
+  "mlp_request_p99_ms": 11.292361040032116,
+  "comparison_scope": "One completed matched case; KCF collected in the historical session. No claim of completed 432-trial comparison.",
+  "updated_unix": 1796270980.073882
+}

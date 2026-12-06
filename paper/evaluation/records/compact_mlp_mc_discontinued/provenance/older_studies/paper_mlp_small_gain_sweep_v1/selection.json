@@ -1,0 +1,37 @@
+{
+  "selected_profile": "pose_gain_1",
+  "settings": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_small_gain_sweep_v1/selected_mpc_settings.json",
+  "rule": "Among profiles completing all three cases without falls/solve failures and with maximum per-trial request p99<=20ms, report lowest mean position RMSE. Promote over gain1 only if mean heading RMSE is no worse than gain1; otherwise report the trade-off without automatic promotion.",
+  "selected_metrics": {
+    "profile": "pose_gain_1",
+    "n": 3,
+    "mean_position_rmse_cm": 5.531899653678277,
+    "mean_heading_rmse_degrees": 1.3383633342431465,
+    "worker_mean_ms": 10.049798263479436,
+    "pooled_request_p99_ms": 11.858233399834717,
+    "maximum_trial_request_p99_ms": 12.201520240050739,
+    "requests_over20ms": 0,
+    "completed_requests": 5811,
+    "cases": [
+      {
+        "mode": "lissajous",
+        "position_rmse_cm": 7.7216523590456445,
+        "heading_rmse_degrees": 1.1637114936382664,
+        "worker_mean_ms": 10.052325253484272
+      },
+      {
+        "mode": "rounded_square",
+        "position_rmse_cm": 2.293731669266204,
+        "heading_rmse_degrees": 1.0178273871212566,
+        "worker_mean_ms": 10.044246744595817
+      },
+      {
+        "mode": "stop_turn_go",
+        "position_rmse_cm": 6.580314932722983,
+        "heading_rmse_degrees": 1.833551121969917,
+        "worker_mean_ms": 10.05282279235822
+      }
+    ]
+  },
+  "held_out_eight_task_validation_completed": false
+}

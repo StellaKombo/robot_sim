@@ -1,0 +1,7 @@
+{
+  "state": "complete",
+  "selected_profile": "pose_gain_1",
+  "completed_runs": 9,
+  "recorded_unix": 1796276543.804775,
+  "reason": "User-requested quick gain sweep completed; selected according to predeclared position/heading and latency criteria."
+}

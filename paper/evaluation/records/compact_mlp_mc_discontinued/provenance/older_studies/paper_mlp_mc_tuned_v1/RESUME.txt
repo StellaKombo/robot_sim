@@ -1,0 +1,7 @@
+Monte Carlo paused after24/432 completed trials (three per task).
+Next case: fixed_003
+
+To resume after separate experiments finish, remove only STOP_AFTER_CURRENT_TRIAL and run:
+PYTHONDONTWRITEBYTECODE=1 /home/subuntu/miniconda3/envs/robot_sim/bin/python -u paper/evaluation/mlp_monte_carlo.py start data/data/paper_mlp_mc_tuned_v1
+
+Completed results are reused and the frozen MC configuration is preserved.

@@ -1,0 +1,263 @@
+{
+  "source_repository": "https://github.com/StellaKombo/KCF_MPC",
+  "source_branch": "results/walking-mlp",
+  "source_commit": "7c9a7785327829be2a3cd2ecffea006b2c0dc67a",
+  "source_path": "results/g1_mlp_walk_onestep_seed43",
+  "imported_utc": "2026-12-03T02:15:25.419845+00:00",
+  "destination": "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43",
+  "file_count": 25,
+  "bytes": 28286787,
+  "files": [
+    {
+      "path": "checkpoint_best.pt",
+      "bytes": 7677065,
+      "sha256": "1bbbd4f35978759b36d7aa01a6947eab5ea73a97b0d990ac29785d5635563535",
+      "git_blob_sha1": "74d35d48748034da59028315ebc972a806bb7100",
+      "git_lfs_sha256": "1bbbd4f35978759b36d7aa01a6947eab5ea73a97b0d990ac29785d5635563535"
+    },
+    {
+      "path": "checkpoint_latest.pt",
+      "bytes": 7677201,
+      "sha256": "480e466553b2a6ab02e48c00c8815fc59c2112ff2ae5822be0265c08646d9477",
+      "git_blob_sha1": "052dcc2f39f2c67fae6fe4e0c9da5a25d07126cd",
+      "git_lfs_sha256": "480e466553b2a6ab02e48c00c8815fc59c2112ff2ae5822be0265c08646d9477"
+    },
+    {
+      "path": "config.json",
+      "bytes": 6953,
+      "sha256": "29879a76cb7895a8181924ea2d51665cf6992a5c3337632f0b14091001b1dfd3",
+      "git_blob_sha1": "4fb8f12145c3f1324740df813b1f7d507fad2384"
+    },
+    {
+      "path": "convergence_audit.json",
+      "bytes": 44511,
+      "sha256": "f5eb12e487c095d7e2567b5262cabdb556a79cde18b65812f1b98a84ebbbe4fa",
+      "git_blob_sha1": "7310de8a6662aa7a2589354ab7f1181495c214fb"
+    },
+    {
+      "path": "data_metadata.json",
+      "bytes": 2868179,
+      "sha256": "c36852859742bbd80f913e43aa250c24a92987a78567afe5255465b51fea967d",
+      "git_blob_sha1": "723f53ad9d20583df57369e357c921e83896db61"
+    },
+    {
+      "path": "evaluation/validation/evaluated_windows.json",
+      "bytes": 616122,
+      "sha256": "21668c79faa59dd9b7eee734e8baeb322dc9cf6d8dbbc91ec2d2f2432360b143",
+      "git_blob_sha1": "8688a2f8ec8d28962477de9273a4122ea0b96361"
+    },
+    {
+      "path": "evaluation/validation/evaluation_metrics.json",
+      "bytes": 185767,
+      "sha256": "a5022b45a80a36e2e0e058409226a6712d0ed16b12d5173a4815ed180cddced5",
+      "git_blob_sha1": "ea4c84a239af00b7550395d6b1942096555f7b33"
+    },
+    {
+      "path": "evaluation/validation/one_step_parity.png",
+      "bytes": 548987,
+      "sha256": "fcc98372b199dfa253e72c9ede0059f07670f657fc6a869e991ddfb7ffcd8fe3",
+      "git_blob_sha1": "9321ee0926ce091793a5ebe5c7090b5b1b63c9c3"
+    },
+    {
+      "path": "evaluation/validation/one_step_timeseries.png",
+      "bytes": 1607016,
+      "sha256": "66bf8c8010b4d95d6d3ca993badd1d632123423a08427f5bb188913ea42bb9cc",
+      "git_blob_sha1": "f8070da2111e57777cd5f7e07f1927a5d45c0635"
+    },
+    {
+      "path": "evaluation/validation/rollout_example_1.png",
+      "bytes": 589969,
+      "sha256": "0ac630492197632155aaca38648bdacbf26caf370ac655ff3bb36949760dc3dd",
+      "git_blob_sha1": "fe03ac4997109e1e07f5695068ab2a7408c325e5"
+    },
+    {
+      "path": "evaluation/validation/rollout_example_2.png",
+      "bytes": 357883,
+      "sha256": "6fc841bcd3b480ef64636692db2d266366ae22655075b3f4841aef192c97c123",
+      "git_blob_sha1": "9527bb827d6de4add8d3dd0e30af10500f7a45a3"
+    },
+    {
+      "path": "evaluation/validation/rollout_example_3.png",
+      "bytes": 687043,
+      "sha256": "205cf904627959cf7091260726d040e2a1fbbf4ef51b23aa20195bf690a695e0",
+      "git_blob_sha1": "6d91b4235b5c4fcdc582e38812ac7cb04b4823db"
+    },
+    {
+      "path": "evaluation/validation/rollout_rmse.png",
+      "bytes": 350012,
+      "sha256": "546f46b96d248ff8ea8db249bec0b711934c51cf9697f49112f679ca7a65ade7",
+      "git_blob_sha1": "7c8545cd06f3a554f641d145970cd6a0a61fff8e"
+    },
+    {
+      "path": "evaluation/validation/worst_x/rollout_example_1.png",
+      "bytes": 503854,
+      "sha256": "0f9f2ab5b64d1d727d2ca97ffbde456bb129818c1481902682c2f975214948c8",
+      "git_blob_sha1": "152e61997b9e8b93f9b356aed6f138450539a762"
+    },
+    {
+      "path": "evaluation/validation/worst_y/rollout_example_1.png",
+      "bytes": 494647,
+      "sha256": "0c849a8022d9033031aac90bd7a8a1bca141040690bd7ecc61bb90bca0b15e35",
+      "git_blob_sha1": "f116b60427cb4f17f9d05144d30cb0834a699720"
+    },
+    {
+      "path": "history.jsonl",
+      "bytes": 1128642,
+      "sha256": "3d1573f95189c2af21d81f6ff1f2b43a111d8845048fff3adacff6cc1081c2f3",
+      "git_blob_sha1": "57900435af3942f71493418edb43a9b073245d1c"
+    },
+    {
+      "path": "model_final.pt",
+      "bytes": 2576271,
+      "sha256": "70474ca26a9f589ffc3142325bf32fec6b66778c45b4f53f2530f2b1b4968ba2",
+      "git_blob_sha1": "dec312b6d06f73cb42bebed4c365a6b0e0e07889",
+      "git_lfs_sha256": "70474ca26a9f589ffc3142325bf32fec6b66778c45b4f53f2530f2b1b4968ba2"
+    },
+    {
+      "path": "model_selection.json",
+      "bytes": 1092,
+      "sha256": "ce591835099e3ccf10103c8f048c386113ed8a6fd09cde974a7920bdacea46cb",
+      "git_blob_sha1": "69a892de76553ae7ad7dda1df22602932f6c23f2"
+    },
+    {
+      "path": "normalization.npz",
+      "bytes": 2730,
+      "sha256": "dec9c28caedbd8df34e8d5c9509cf9bd9ec70047062b9050defc17e0ecd0572c",
+      "git_blob_sha1": "28de2979beb2d98cd6925fa47e46944b519fc48a"
+    },
+    {
+      "path": "progress.json",
+      "bytes": 131,
+      "sha256": "4f8d91446af26776d8b376057f4551cd8c3a70b16c7e535a5887a5e4ad768a99",
+      "git_blob_sha1": "09bcab10752e473f611defdc8fe55ffbec1d7f04"
+    },
+    {
+      "path": "reference_kcf_config.json",
+      "bytes": 11065,
+      "sha256": "e6ab9f829105a0e8d60980b3e7a6661cdcf34e69a9408e91776fb862c6807e6b",
+      "git_blob_sha1": "685bc73ac606356d4ab5de2bcdb9a3825dddad87"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 11625,
+      "sha256": "5c08fd1ce2e8c3184764ede9b83d0abc18cfb518fb60c954ed1107fc3b9b4cd5",
+      "git_blob_sha1": "124799b5ae11c259916965244e6129a0d6930ed5"
+    },
+    {
+      "path": "training_convergence.png",
+      "bytes": 328164,
+      "sha256": "21eca23765bf3a7d5e663981325eddf1a3627ef0c3627fd9bb8c4748e8666130",
+      "git_blob_sha1": "2fa7862742cf646f328849d1036238165adb12f0"
+    },
+    {
+      "path": "user_stop.json",
+      "bytes": 459,
+      "sha256": "03c565fd1b0adfa763d6a5330fe7594d398e48573b1c1b09aed1efd5f124ac7d",
+      "git_blob_sha1": "1a6fb987eac7cce2f4b8912f0723155499723ff6"
+    },
+    {
+      "path": "validation_convergence_checks.csv",
+      "bytes": 11399,
+      "sha256": "5bc2cf8822aea43672e6e555a1544900485282c972083970e4f9046b30d92623",
+      "git_blob_sha1": "ce7a37dac76e2f82e090fa60b51b9d0c1bf4217a"
+    }
+  ],
+  "checkpoint_validation": {
+    "weights_only_cpu_load": true,
+    "allowed_numpy_metadata_globals": [
+      "numpy.dtype",
+      "numpy._core.multiarray._reconstruct",
+      "numpy.ndarray"
+    ],
+    "finite_tensors": true,
+    "tensor_count": 20,
+    "tensor_shapes": {
+      "normalizer.state_mean": [
+        103
+      ],
+      "normalizer.state_scale": [
+        103
+      ],
+      "normalizer.input_mean": [
+        3
+      ],
+      "normalizer.input_scale": [
+        3
+      ],
+      "network.output_layer.weight": [
+        103,
+        512
+      ],
+      "network.output_layer.bias": [
+        103
+      ],
+      "network.network.0.weight": [
+        512,
+        106
+      ],
+      "network.network.0.bias": [
+        512
+      ],
+      "network.network.1.weight": [
+        512
+      ],
+      "network.network.1.bias": [
+        512
+      ],
+      "network.network.3.weight": [
+        512,
+        512
+      ],
+      "network.network.3.bias": [
+        512
+      ],
+      "network.network.4.weight": [
+        512
+      ],
+      "network.network.4.bias": [
+        512
+      ],
+      "network.network.6.weight": [
+        512,
+        512
+      ],
+      "network.network.6.bias": [
+        512
+      ],
+      "network.network.7.weight": [
+        512
+      ],
+      "network.network.7.bias": [
+        512
+      ],
+      "network.network.9.weight": [
+        103,
+        512
+      ],
+      "network.network.9.bias": [
+        103
+      ]
+    },
+    "normalization_shapes": {
+      "state_mean": [
+        103
+      ],
+      "state_scale": [
+        103
+      ],
+      "input_mean": [
+        3
+      ],
+      "input_scale": [
+        3
+      ]
+    }
+  },
+  "metadata_hashes_verified": true,
+  "model_selection_sha256_verified": true,
+  "existing_results_unchanged_files": 29,
+  "working_branch_unchanged": "feature/icem-mpc",
+  "working_head_unchanged": "e8a966046b4b3c2eeb29da9209018ab725d3901a",
+  "runtime_integration_performed": false,
+  "benchmark_performed": false
+}

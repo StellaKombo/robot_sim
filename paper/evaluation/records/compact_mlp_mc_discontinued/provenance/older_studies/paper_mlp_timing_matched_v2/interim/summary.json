@@ -1,0 +1,111 @@
+{
+  "state": "incomplete",
+  "overall": {
+    "kcf": {
+      "attempted_trials": 432,
+      "full_duration_trials": 432,
+      "falls": 0,
+      "trial_mean_worker_ms": {
+        "n": 432,
+        "mean": 10.098479714111395,
+        "sd": 0.11681616421181985
+      },
+      "all_solve_worker_ms": {
+        "n": 861788,
+        "mean": 10.08426497888143,
+        "sd": 0.4023047839020809,
+        "p99": 12.07631453882641,
+        "maximum": 18.20931499969447
+      },
+      "all_request_latency_ms": {
+        "n": 861788,
+        "mean": 10.71886420969874,
+        "sd": 0.4562966393589605,
+        "p99": 12.739679671394697,
+        "maximum": 22.961059003137052
+      },
+      "solve_budget_miss_count": 0,
+      "request_budget_miss_count": 1,
+      "solve_failures": 0
+    },
+    "mlp": {
+      "attempted_trials": 1,
+      "full_duration_trials": 1,
+      "falls": 0,
+      "trial_mean_worker_ms": {
+        "n": 1,
+        "mean": 9.986539589176958,
+        "sd": null,
+        "p99": 9.986539589176958,
+        "maximum": 9.986539589176958
+      },
+      "all_solve_worker_ms": {
+        "n": 1497,
+        "mean": 9.986539589176958,
+        "sd": 0.2277871079809057,
+        "p99": 10.688238799866667,
+        "maximum": 12.46359799961283
+      },
+      "all_request_latency_ms": {
+        "n": 1497,
+        "mean": 10.543771807615041,
+        "sd": 0.24519481239816765,
+        "p99": 11.292361040032116,
+        "maximum": 13.102326999614888
+      },
+      "request_budget_miss_count": 0,
+      "solve_budget_miss_count": 0,
+      "solve_failures": 0
+    },
+    "single_integrator": {
+      "attempted_trials": 432,
+      "full_duration_trials": 432,
+      "falls": 0,
+      "trial_mean_worker_ms": {
+        "n": 432,
+        "mean": 1.9306382012270384,
+        "sd": 0.09233596968799464
+      },
+      "all_solve_worker_ms": {
+        "n": 924798,
+        "mean": 1.9346112794220383,
+        "sd": 0.3024768003084328,
+        "p99": 2.87067508036671,
+        "maximum": 13.327987999218749
+      },
+      "all_request_latency_ms": {
+        "n": 924798,
+        "mean": 2.568649982237756,
+        "sd": 0.36678907499796437,
+        "p99": 3.7424740197820947,
+        "maximum": 15.124985999136698
+      },
+      "solve_budget_miss_count": 0,
+      "request_budget_miss_count": 0,
+      "solve_failures": 0
+    }
+  },
+  "protocol": {
+    "execution": "asynchronous_realtime",
+    "trials": 432,
+    "tasks": 8,
+    "trials_per_task": 54,
+    "horizon": 20,
+    "sample_dt": 0.02,
+    "budget_ms": 20,
+    "timing": "Completed solve worker wall time includes handover prediction, trace preparation, optimization and completed GPU-to-host output; excludes startup compilation. Request-to-completion latency is recorded separately.",
+    "aggregation": "Mean and sample SD across 432 trial-mean worker times; request p99/misses pooled over completed requests.",
+    "mlp_tuning": "KCF costs, bounds, horizon, sampler and all controller settings; replace only predictor/checkpoint and output/cache paths.",
+    "baseline_tuning": "Existing independent KCF/SI tuning retained; KCF 3 iterations and SI 2. Not an equal-work three-way ablation.",
+    "prediction": "Original one-step-trained MLP recursively predicts the full 103-state vector for all 20 horizon steps, without correction or residual connection.",
+    "pairing": "Original initial states, references, speed variations, duration and sampler seeds; source SHA-256 and per-case equality checks.",
+    "hardware": "Original i9-14900HX / RTX 4080 Laptop GPU; runs collected in a later session.",
+    "failed_trials": "Falls retained, not rerun or hidden. Infrastructure failures stop the batch. Timing counts identify all attempted/completed episodes.",
+    "pilot": "Separate validation/pilot excluded from all 432 trial statistics.",
+    "execution_engine": "Same native32 GPU batching approach as historical KCF: 512-thread block per candidate, sequential horizon loop; same cooperative committed-prefix approach.",
+    "shared_code": "Same ProjectedJaxMPCBackend cost and iCEM optimizer, scheduler, timing and synchronization. Original KCF native source files unchanged.",
+    "stop_rule": "After every completed measured case, stop if MLP trial-mean worker time is below the historical matched KCF trial mean. Diagnostic outcome-dependent stopping; report count and times, not a completed 432-trial table."
+  },
+  "completed_mlp_trials": 1,
+  "baseline_summary_sha256": "10aaee9c9b4d68e81f480b88e3f588fc376233176e2c5216c69a59a5ba7ff2d7"
+}

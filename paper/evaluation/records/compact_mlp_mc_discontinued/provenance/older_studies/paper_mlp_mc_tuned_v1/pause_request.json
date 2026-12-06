@@ -1,0 +1,11 @@
+{
+  "requested_unix": 1796275906.6130767,
+  "reason": "User requested a resumable pause for a separate small-search MPC gain sweep.",
+  "resume_action": "Remove STOP_AFTER_CURRENT_TRIAL and restart mlp_monte_carlo.py start on this same directory; completed trials are retained.",
+  "active_at_request": "star_002",
+  "completed_at_request": 23,
+  "state": "paused",
+  "completed_runs": 24,
+  "next_pair": "fixed_003",
+  "paused_confirmed_unix": 1796276040.3049946
+}

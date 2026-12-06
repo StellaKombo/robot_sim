@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "backend": "native32_direct_mlp_fp32",
+  "device": "cuda:0",
+  "probes": 96,
+  "horizon": 20,
+  "one_step_max_normalized_difference": 9.104119271796662e-06,
+  "rollout_max_normalized_difference": 0.00013417818991001695,
+  "population_rollout_matches_torch": true,
+  "optimizer_success": true,
+  "command_bounds_and_rate_limits_verified": true,
+  "checkpoint_sha256": "70474ca26a9f589ffc3142325bf32fec6b66778c45b4f53f2530f2b1b4968ba2",
+  "frozen_settings_sha256": "792491950e916d9afb0ba4c6d94d21f64cb5c3c4bdfedb3085f50e2769e0cbf4",
+  "configuration": "10 iterations, population512, elites20, decay1.25, tuned pose costs"
+}

@@ -1,0 +1,112 @@
+{
+  "state": "complete",
+  "planned_trials": 9,
+  "completed_trials": 9,
+  "selected_profile": "pose_gain_1",
+  "selection_rule": "Among profiles completing all three cases without falls/solve failures and with maximum per-trial request p99<=20ms, report lowest mean position RMSE. Promote over gain1 only if mean heading RMSE is no worse than gain1; otherwise report the trade-off without automatic promotion.",
+  "all_initial_states_matched": true,
+  "protected_hashes_verified": true,
+  "all_full_duration": true,
+  "falls": 0,
+  "solve_failures": 0,
+  "pooled_request_p99_ms": 11.895886710135533,
+  "requests_over20ms": 0,
+  "completed_requests": 17422,
+  "groups": [
+    {
+      "profile": "pose_gain_1",
+      "n": 3,
+      "mean_position_rmse_cm": 5.531899653678277,
+      "mean_heading_rmse_degrees": 1.3383633342431465,
+      "worker_mean_ms": 10.049798263479436,
+      "pooled_request_p99_ms": 11.858233399834717,
+      "maximum_trial_request_p99_ms": 12.201520240050739,
+      "requests_over20ms": 0,
+      "completed_requests": 5811,
+      "cases": [
+        {
+          "mode": "lissajous",
+          "position_rmse_cm": 7.7216523590456445,
+          "heading_rmse_degrees": 1.1637114936382664,
+          "worker_mean_ms": 10.052325253484272
+        },
+        {
+          "mode": "rounded_square",
+          "position_rmse_cm": 2.293731669266204,
+          "heading_rmse_degrees": 1.0178273871212566,
+          "worker_mean_ms": 10.044246744595817
+        },
+        {
+          "mode": "stop_turn_go",
+          "position_rmse_cm": 6.580314932722983,
+          "heading_rmse_degrees": 1.833551121969917,
+          "worker_mean_ms": 10.05282279235822
+        }
+      ]
+    },
+    {
+      "profile": "pose_gain_2",
+      "n": 3,
+      "mean_position_rmse_cm": 5.770696412597083,
+      "mean_heading_rmse_degrees": 1.4570879733199904,
+      "worker_mean_ms": 10.060729179120289,
+      "pooled_request_p99_ms": 11.848075000671088,
+      "maximum_trial_request_p99_ms": 11.938976449982874,
+      "requests_over20ms": 0,
+      "completed_requests": 5801,
+      "cases": [
+        {
+          "mode": "lissajous",
+          "position_rmse_cm": 8.705573340284849,
+          "heading_rmse_degrees": 1.4190254613735545,
+          "worker_mean_ms": 10.044135062185246
+        },
+        {
+          "mode": "rounded_square",
+          "position_rmse_cm": 1.8715982242182299,
+          "heading_rmse_degrees": 0.9004602793927065,
+          "worker_mean_ms": 10.061924993890077
+        },
+        {
+          "mode": "stop_turn_go",
+          "position_rmse_cm": 6.7349176732881695,
+          "heading_rmse_degrees": 2.05177817919371,
+          "worker_mean_ms": 10.076127481285543
+        }
+      ]
+    },
+    {
+      "profile": "pose_gain_3",
+      "n": 3,
+      "mean_position_rmse_cm": 11.256909217838421,
+      "mean_heading_rmse_degrees": 1.9951422564754573,
+      "worker_mean_ms": 10.091346139618716,
+      "pooled_request_p99_ms": 11.975168779135856,
+      "maximum_trial_request_p99_ms": 12.121419920440529,
+      "requests_over20ms": 0,
+      "completed_requests": 5810,
+      "cases": [
+        {
+          "mode": "lissajous",
+          "position_rmse_cm": 19.371329053196717,
+          "heading_rmse_degrees": 2.162392622890982,
+          "worker_mean_ms": 10.12659704877411
+        },
+        {
+          "mode": "rounded_square",
+          "position_rmse_cm": 1.7564145047836792,
+          "heading_rmse_degrees": 0.7428613628319107,
+          "worker_mean_ms": 10.075140041727664
+        },
+        {
+          "mode": "stop_turn_go",
+          "position_rmse_cm": 12.642984095534873,
+          "heading_rmse_degrees": 3.0801727837034787,
+          "worker_mean_ms": 10.072301328354376
+        }
+      ]
+    }
+  ],
+  "mc_state": "paused at24/432; no automatic resume",
+  "scope": "Three tuning cases per gain profile, disjoint from MC seeds. This is not a complete eight-task evaluation."
+}

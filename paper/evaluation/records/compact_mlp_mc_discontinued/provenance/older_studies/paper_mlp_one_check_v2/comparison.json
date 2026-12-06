@@ -1,0 +1,46 @@
+{
+  "state": "complete",
+  "planned_trials": 1,
+  "completed_trials": 1,
+  "task": "stop_turn_go",
+  "duration_seconds": 43.02,
+  "original": {
+    "iterations": 3,
+    "population": 42,
+    "decay": 6.0,
+    "elites": 10,
+    "position_rmse_cm": 6.580314932722983,
+    "heading_rmse_degrees": 1.833551121969917,
+    "worker_mean_ms": 9.948421257438868,
+    "request_p99_ms": 11.6097833601998,
+    "full_duration": true,
+    "outcome": "complete"
+  },
+  "candidate": {
+    "iterations": 10,
+    "population": 512,
+    "decay": 1.25,
+    "elites": 20,
+    "request_budget_misses": 538,
+    "completed_requests": 538,
+    "position_rmse_cm": 8.486997166706727,
+    "heading_rmse_degrees": 2.529978079380185,
+    "worker_mean_ms": 64.91792021376288,
+    "request_p99_ms": 69.77398102009829,
+    "full_duration": true,
+    "outcome": "complete"
+  },
+  "initial_state_exactly_matched": true,
+  "protected_hashes_verified": true,
+  "independently_recomputed_metrics_verified": true,
+  "only_algorithm_changes": [
+    "iterations",
+    "population",
+    "decay",
+    "elites"
+  ],
+  "position_error_change_percent": 28.97554681618779,
+  "worker_time_ratio": 6.525449469203057,
+  "recommendation": "Retain the accepted 3-iteration/population-42 configuration for its better measured tracking. The larger search was allowed to exceed 20ms but did not improve tracking in this matched case.",
+  "scope": "One tuning case, not a completed Monte Carlo benchmark or held-out comparison."
+}

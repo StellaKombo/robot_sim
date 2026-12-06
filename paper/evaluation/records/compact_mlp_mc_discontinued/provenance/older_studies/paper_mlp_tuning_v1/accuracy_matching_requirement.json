@@ -1,0 +1,24 @@
+{
+  "recorded_unix": 1796272797.2807405,
+  "objective": "Match the required per-trajectory position and heading tracking-error bounds, then compare actual compute times.",
+  "runtime": "Additional iterations and samples allowed. Measure runtime for the accuracy-matched MLP configuration; no 20ms selection ceiling.",
+  "frozen": "MLP checkpoint, architecture, horizon and native GPU execution remain fixed.",
+  "status": "Finalized at the user request after 33 tuning trials. Accepted profile si_costs_wide. Held-out accuracy matching remains unverified.",
+  "acceptance": "Report actual per-trajectory position and heading errors. The accepted stop-turn-go example may have higher position RMSE than SI; accuracy equality is not claimed.",
+  "target_baseline": "SI",
+  "target_metrics": [
+    "Per-trajectory position RMSE",
+    "Per-trajectory heading RMSE"
+  ],
+  "target_file": "historical_si_accuracy_targets.json",
+  "user_acceptances": [
+    {
+      "recorded_unix": 1796273166.2053874,
+      "task": "stop_turn_go",
+      "profile": "si_costs_wide",
+      "mlp_position_rmse_cm": 6.580314932722983,
+      "si_historical_mean_position_rmse_cm": 4.756537487661759,
+      "decision": "User accepts this observed result. Do not infer a general error tolerance for all tasks or claim exact SI accuracy matching."
+    }
+  ]
+}

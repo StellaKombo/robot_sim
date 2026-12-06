@@ -1,0 +1,51 @@
+{
+  "state": "finalized_after_tuning",
+  "profile": "si_costs_wide",
+  "recorded_unix": 1796273377.9197514,
+  "reason": "User requested finalization now and accepted the observed stop-turn-go tracking result.",
+  "completed_screening_trials": 33,
+  "planned_screening_trials": 36,
+  "held_out_validation_trials": 0,
+  "selected_settings_file": "selected_mpc_settings.json",
+  "checkpoint_sha256": "70474ca26a9f589ffc3142325bf32fec6b66778c45b4f53f2530f2b1b4968ba2",
+  "selection_basis": "Lowest mean position RMSE among profiles with all three completed tuning tasks and heading RMSE no worse than inherited MLP settings. User-accepted tracking outcome. No preference for increased/decreased runtime.",
+  "selected_metrics": {
+    "trials": 3,
+    "trial_mean_worker_ms": {
+      "mean": 9.97693834945816,
+      "sample_sd": 0.026877120644239146
+    },
+    "pooled_request_p99_ms": 11.671930410066125,
+    "requests_over_20ms": 0,
+    "completed_requests": 4488,
+    "worker_budget_misses": 0
+  },
+  "per_task": [
+    {
+      "pair": "fixed_tune01",
+      "mode": "fixed",
+      "position_rmse_cm": 3.696342881238944,
+      "heading_rmse_degrees": 1.7058471685238383,
+      "outcome": "complete",
+      "full_duration": true
+    },
+    {
+      "pair": "rounded_square_tune01",
+      "mode": "rounded_square",
+      "position_rmse_cm": 2.293731669266204,
+      "heading_rmse_degrees": 1.0178273871212566,
+      "outcome": "complete",
+      "full_duration": true
+    },
+    {
+      "pair": "stop_turn_go_tune01",
+      "mode": "stop_turn_go",
+      "position_rmse_cm": 6.580314932722983,
+      "heading_rmse_degrees": 1.833551121969917,
+      "outcome": "complete",
+      "full_duration": true
+    }
+  ],
+  "limits": "Three tuning cases, one per task. No held-out validation or 432-trial MLP Monte Carlo study has completed. These measurements must not be presented as the final paper table.",
+  "runtime_finding": "The accepted three-iteration profile has about 10ms worker time. Higher-budget tests were retained; the completed results do not establish that increased runtime is needed for this accuracy level."
+}

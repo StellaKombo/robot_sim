@@ -1,0 +1,28 @@
+{
+  "scope": "Diagnostic open-loop prediction on the existing MLP-controlled fixed-pose recording, not a held-out model comparison.",
+  "windows": 64,
+  "full_20_step_state_and_command_time_alignment_verified": true,
+  "measured_future_commands_replayed": true,
+  "metrics": {
+    "1": {
+      "seconds": 0.02,
+      "position_rmse_cm": 0.36766812205314636,
+      "heading_rmse_degrees": 0.352390319108963
+    },
+    "5": {
+      "seconds": 0.1,
+      "position_rmse_cm": 1.3598809242248535,
+      "heading_rmse_degrees": 0.9663122296333313
+    },
+    "10": {
+      "seconds": 0.2,
+      "position_rmse_cm": 2.8764095306396484,
+      "heading_rmse_degrees": 2.2874767780303955
+    },
+    "20": {
+      "seconds": 0.4,
+      "position_rmse_cm": 5.670976161956787,
+      "heading_rmse_degrees": 3.7616653442382812
+    }
+  }
+}

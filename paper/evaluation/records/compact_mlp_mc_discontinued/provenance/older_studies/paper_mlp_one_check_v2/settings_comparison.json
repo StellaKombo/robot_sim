@@ -1,0 +1,35 @@
+{
+  "initial_state_exactly_matched": true,
+  "settings_changes": [
+    {
+      "key": "icem.decay",
+      "before": 6.0,
+      "after": 1.25
+    },
+    {
+      "key": "icem.elites",
+      "before": 10,
+      "after": 20
+    },
+    {
+      "key": "icem.iterations",
+      "before": 3,
+      "after": 10
+    },
+    {
+      "key": "icem.population",
+      "before": 42,
+      "after": 512
+    },
+    {
+      "key": "jax.compilation_cache_dir",
+      "before": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_tuning_v1/jax_cache",
+      "after": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v2/jax_cache"
+    },
+    {
+      "key": "live_trace.directory",
+      "before": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_tuning_v1/source/data/data/tune_mlp_si_costs_wide_stop_turn_go_tune01/mpc_traces",
+      "after": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v2/source/data/data/one_check_mlp_i10_p512_d125_e20_stop_turn_go_tune01/mpc_traces"
+    }
+  ]
+}

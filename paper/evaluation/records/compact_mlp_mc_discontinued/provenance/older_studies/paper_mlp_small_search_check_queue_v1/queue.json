@@ -1,0 +1,10 @@
+{
+  "state": "waiting_for_mc_completion",
+  "pid": 36200,
+  "prerequisite": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_mc_tuned_v1/progress.json",
+  "output": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_small_search_check_v1",
+  "planned_trials": 8,
+  "gains": "Current tuned gains fixed",
+  "search": "iterations3/population42/elites10/decay6",
+  "launched_simulations": 0
+}

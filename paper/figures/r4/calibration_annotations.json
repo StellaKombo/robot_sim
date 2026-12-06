@@ -1,0 +1,235 @@
+{
+  "frame_size_px": [
+    720,
+    405
+  ],
+  "scope": "Approximate pinhole floor projection from manually marked head/mean ankle centers and recorded robot geometry; no surveyed floor coordinates. Held-out frames are excluded from fitting.",
+  "kcf": [
+    {
+      "video_s": 49.5,
+      "head": [
+        156,
+        184
+      ],
+      "ankles": [
+        155,
+        314
+      ]
+    },
+    {
+      "video_s": 50,
+      "head": [
+        154,
+        183
+      ],
+      "ankles": [
+        151,
+        319
+      ]
+    },
+    {
+      "video_s": 51,
+      "head": [
+        197,
+        183
+      ],
+      "ankles": [
+        198,
+        300
+      ]
+    },
+    {
+      "video_s": 52,
+      "head": [
+        281,
+        187
+      ],
+      "ankles": [
+        269,
+        315
+      ],
+      "held_out": true
+    },
+    {
+      "video_s": 53,
+      "head": [
+        375,
+        189
+      ],
+      "ankles": [
+        349,
+        318
+      ]
+    },
+    {
+      "video_s": 54,
+      "head": [
+        489,
+        187
+      ],
+      "ankles": [
+        482,
+        340
+      ]
+    },
+    {
+      "video_s": 55,
+      "head": [
+        541,
+        185
+      ],
+      "ankles": [
+        532,
+        345
+      ],
+      "held_out": true
+    },
+    {
+      "video_s": 56,
+      "head": [
+        560,
+        182
+      ],
+      "ankles": [
+        544,
+        346
+      ]
+    },
+    {
+      "video_s": 60,
+      "head": [
+        554,
+        183
+      ],
+      "ankles": [
+        542,
+        348
+      ]
+    },
+    {
+      "video_s": 64,
+      "head": [
+        547,
+        181
+      ],
+      "ankles": [
+        536,
+        347
+      ]
+    }
+  ],
+  "si": [
+    {
+      "video_s": 73,
+      "head": [
+        84,
+        108
+      ],
+      "ankles": [
+        77,
+        251
+      ]
+    },
+    {
+      "video_s": 73.5,
+      "head": [
+        135,
+        116
+      ],
+      "ankles": [
+        125,
+        257
+      ]
+    },
+    {
+      "video_s": 74,
+      "head": [
+        222,
+        116
+      ],
+      "ankles": [
+        199,
+        248
+      ]
+    },
+    {
+      "video_s": 74.5,
+      "head": [
+        280,
+        114
+      ],
+      "ankles": [
+        271,
+        261
+      ],
+      "held_out": true
+    },
+    {
+      "video_s": 75,
+      "head": [
+        349,
+        119
+      ],
+      "ankles": [
+        331,
+        269
+      ]
+    },
+    {
+      "video_s": 75.5,
+      "head": [
+        414,
+        113
+      ],
+      "ankles": [
+        409,
+        268
+      ]
+    },
+    {
+      "video_s": 76,
+      "head": [
+        477,
+        113
+      ],
+      "ankles": [
+        457,
+        286
+      ]
+    },
+    {
+      "video_s": 77,
+      "head": [
+        513,
+        104
+      ],
+      "ankles": [
+        509,
+        289
+      ]
+    },
+    {
+      "video_s": 80,
+      "head": [
+        463,
+        107
+      ],
+      "ankles": [
+        445,
+        283
+      ],
+      "held_out": true
+    },
+    {
+      "video_s": 84,
+      "head": [
+        531,
+        111
+      ],
+      "ankles": [
+        531,
+        283
+      ]
+    }
+  ]
+}

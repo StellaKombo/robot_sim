@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "backend": "native32_direct_mlp_fp32",
+  "device": "cuda:0",
+  "probes": 96,
+  "horizon": 20,
+  "one_step_max_normalized_difference": 9.104119271796662e-06,
+  "rollout_max_normalized_difference": 0.00013417818991001695,
+  "population_rollout_matches_torch": true,
+  "optimizer_success": true,
+  "command_bounds_and_rate_limits_verified": true,
+  "checkpoint_sha256": "70474ca26a9f589ffc3142325bf32fec6b66778c45b4f53f2530f2b1b4968ba2",
+  "execution_engine": "native32_direct_mlp_fp32",
+  "common_cost_and_optimizer": true,
+  "source_audit": "source/deploy_robot/kcf_mpc/mpc/mlp_native/execution_audit.json"
+}

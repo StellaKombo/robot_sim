@@ -1,0 +1,7 @@
+{
+  "state": "discarded",
+  "completed_runs": 0,
+  "completed_trials_before_deletion": 24,
+  "planned_runs": 432,
+  "reason": "User requested deletion: MLP and historical KCF used different GPU rollout batching implementations. Excluded from the intended predictor-only comparison."
+}

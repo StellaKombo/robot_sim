@@ -1,0 +1,20 @@
+% Load graphicx in the supplied RSS template. Copy these PDFs into figures/.
+% figure* spans both columns. [t] requests a page top; it does not force page 1.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/hardware_kcf.pdf}\par
+  \smallskip
+  \includegraphics[width=\textwidth]{figures/hardware_si.pdf}
+  \caption{Hardware star tracking using the same frozen locomotion policy:
+  (a) KCF MPC and (b) single-integrator MPC.
+  Black dots mark the configured ground-plane reference; blue and red curves
+  mark the respective measured position histories. Photographs sample the start,
+  four subsequent star vertices, and return to the start at approximately
+  1, 17, 37, 57, 77, and 100\,s; the reference finishes at 99.27\,s.
+  Camera projection and
+  photograph task times are estimated from recorded robot geometry and manually
+  annotated image landmarks. In this recorded trial pair, KCF reduces position
+  RMSE from 7.70 to 3.10\,cm and heading RMSE from $4.21^\circ$ to $1.76^\circ$.
+  There is one trial per separately tuned controller.}
+  \label{fig:hardware-star}
+\end{figure*}

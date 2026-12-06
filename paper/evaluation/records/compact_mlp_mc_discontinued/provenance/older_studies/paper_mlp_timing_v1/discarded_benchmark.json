@@ -1,0 +1,26 @@
+{
+  "state": "discarded",
+  "recorded_unix": 1796270563.5768974,
+  "reason": "User requested deletion: MLP and historical KCF used different GPU rollout batching implementations. Excluded from the intended predictor-only comparison.",
+  "completed_trials_before_deletion": 24,
+  "deleted": [
+    {
+      "directory": "runs",
+      "bytes": 158076239
+    },
+    {
+      "directory": "pilot_attempts",
+      "bytes": 39620
+    },
+    {
+      "directory": "jax_cache",
+      "bytes": 1860883
+    },
+    {
+      "directory": "interim",
+      "bytes": 7444
+    }
+  ],
+  "deleted_bytes": 159984186,
+  "preserved": "Original KCF/SI results, all trained checkpoints, source snapshot and reference cases, small provenance/audit metadata."
+}

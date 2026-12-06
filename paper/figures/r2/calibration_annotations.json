@@ -1,0 +1,30 @@
+{
+  "coordinate_convention": "Motive Z-up; forward +X and left +Y",
+  "image_coordinates": "960 x 540 source previews; manual landmark coordinates",
+  "landmarks": ["head_mesh_center", "mean_ankle_pitch_center"],
+  "kcf": [
+    {"video_s": 70, "head": [375, 249], "ankles": [380, 419]},
+    {"video_s": 90, "head": [391, 249], "ankles": [392, 420]},
+    {"video_s": 95, "head": [445, 250], "ankles": [444, 433]},
+    {"video_s": 100, "head": [442, 248], "ankles": [450, 429], "held_out": true},
+    {"video_s": 105, "head": [519, 250], "ankles": [522, 426]},
+    {"video_s": 110, "head": [512, 252], "ankles": [500, 418]},
+    {"video_s": 115, "head": [548, 250], "ankles": [535, 420]},
+    {"video_s": 120, "head": [416, 251], "ankles": [401, 463], "held_out": true},
+    {"video_s": 130, "head": [370, 247], "ankles": [372, 416]},
+    {"video_s": 150, "head": [379, 247], "ankles": [377, 416]}
+  ],
+  "si": [
+    {"video_s": 60, "head": [379, 249], "ankles": [387, 415]},
+    {"video_s": 70, "head": [489, 251], "ankles": [490, 428]},
+    {"video_s": 75, "head": [419, 250], "ankles": [443, 440]},
+    {"video_s": 80, "head": [505, 248], "ankles": [510, 411], "held_out": true},
+    {"video_s": 85, "head": [514, 250], "ankles": [516, 422]},
+    {"video_s": 90, "head": [506, 250], "ankles": [499, 418]},
+    {"video_s": 95, "head": [429, 249], "ankles": [431, 420]},
+    {"video_s": 100, "head": [428, 248], "ankles": [427, 435], "held_out": true},
+    {"video_s": 110, "head": [383, 249], "ankles": [387, 417]},
+    {"video_s": 150, "head": [381, 249], "ankles": [377, 417]}
+  ],
+  "scope": "Estimated camera and clock registration using robot geometry, not surveyed camera calibration. Held-out points are excluded from fitting. Floor reference is illustrative; all quantitative metrics use original world-frame logs."
+}

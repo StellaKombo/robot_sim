@@ -1,0 +1,19 @@
+{
+  "coordinates": "960 x 540 video-preview pixels; manual visual annotations of the physical obstacle end and robot silhouette",
+  "obstacle_circle_radius_px": 28,
+  "annotation_linewidth_pt": 0.35,
+  "reference_goal_outer_radius_m": 0.23,
+  "reference_goal_inner_radius_fraction": 0.43,
+  "reference_goal_color": "#D62728",
+  "kcf": {
+    "95": {"obstacle_center": [347, 287], "robot_bounds": [410, 235, 490, 460]},
+    "105": {"obstacle_center": [405, 270], "robot_bounds": [484, 237, 566, 448]},
+    "130": {"obstacle_center": [215, 225], "robot_bounds": [327, 234, 401, 435]}
+  },
+  "si": {
+    "75": {"obstacle_center": [281, 338], "robot_bounds": [389, 235, 473, 461]},
+    "85": {"obstacle_center": [407, 300], "robot_bounds": [473, 236, 558, 440]},
+    "110": {"obstacle_center": [325, 289], "robot_bounds": [344, 235, 420, 436]}
+  },
+  "scope": "Light-green circles identify the obstacle in image coordinates; they do not denote a collision radius or a measured 3D uncertainty bound. Conservative robot bounds only hide reference dots that would cover the robot. Source photos are not altered."
+}

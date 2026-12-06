@@ -1,0 +1,6 @@
+{
+  "pid": 25258,
+  "started_unix": 1796272472.0632453,
+  "log": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_tuning_v1/runner.log",
+  "purpose": "Accuracy-focused frozen-MLP MPC tuning with no latency exclusion"
+}

@@ -1,0 +1,48 @@
+[
+  {
+    "pair": "stop_turn_go_tune01",
+    "mode": "stop_turn_go",
+    "replicate": 1,
+    "seed": 700002001,
+    "prediction_model": "mlp",
+    "run": "gain_check_mlp_pose3_i10_p512_stop_turn_go_tune01",
+    "outcome": "complete",
+    "full_duration": true,
+    "observed_seconds": 43.02000000000661,
+    "requested_seconds": 43.02,
+    "scored_samples": 3953,
+    "position_rmse_cm": 5.241495688815738,
+    "heading_rmse_degrees": 1.8228493074293612,
+    "mean_position_error_cm": 4.466989331955179,
+    "position_p95_cm": 9.32827396800227,
+    "solve_ms": {
+      "n": 525,
+      "mean": 66.42731841714392,
+      "sd": 1.9498749497257464,
+      "p99": 69.85630684022908,
+      "maximum": 74.04189399949246
+    },
+    "request_latency_ms": {
+      "n": 525,
+      "mean": 67.05500039429829,
+      "sd": 1.9505935534946324,
+      "p99": 70.41648335998616,
+      "maximum": 74.76737799970579
+    },
+    "solve_budget_miss_count": 525,
+    "solve_failures": 0,
+    "policy_tick_count": 2155,
+    "handover_reasons": {
+      "buffered": 521,
+      "handover_missed": 1,
+      "reset_discard": 3
+    },
+    "physics_wall_seconds": 43.02051798299999,
+    "compact_sha256": "58e59e284f97344bb5bf76b79f8b907b21ed5771490ad1dbc36dbe23a97913a9",
+    "source_trace_sha256": "cd0b627af0e218451d90dba4d8416bdb19c97a3f469bc9cd3b0ddf7703aad469",
+    "full_diagnostics_retained": false,
+    "profile": "pose_weights3_large_search",
+    "stage": "screen",
+    "declared_settings_verified": true
+  }
+]

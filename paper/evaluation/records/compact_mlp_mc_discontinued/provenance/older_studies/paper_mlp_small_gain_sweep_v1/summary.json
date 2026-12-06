@@ -1,0 +1,41 @@
+{
+  "purpose": "Controller tuning, not final Monte Carlo results",
+  "groups": {
+    "screen/pose_gain_1": {
+      "stage": "screen",
+      "profile": "pose_gain_1",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 5.531899653678277,
+      "heading_rmse_degrees": 1.3383633342431465,
+      "worker_mean_ms": 10.049798263479436,
+      "maximum_trial_request_p99_ms": 12.201520240050739,
+      "solve_failures": 0
+    },
+    "screen/pose_gain_2": {
+      "stage": "screen",
+      "profile": "pose_gain_2",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 5.770696412597083,
+      "heading_rmse_degrees": 1.4570879733199904,
+      "worker_mean_ms": 10.060729179120289,
+      "maximum_trial_request_p99_ms": 11.938976449982874,
+      "solve_failures": 0
+    },
+    "screen/pose_gain_3": {
+      "stage": "screen",
+      "profile": "pose_gain_3",
+      "n": 3,
+      "falls": 0,
+      "full_duration": 3,
+      "position_rmse_cm": 11.256909217838421,
+      "heading_rmse_degrees": 1.9951422564754573,
+      "worker_mean_ms": 10.091346139618716,
+      "maximum_trial_request_p99_ms": 12.121419920440529,
+      "solve_failures": 0
+    }
+  }
+}

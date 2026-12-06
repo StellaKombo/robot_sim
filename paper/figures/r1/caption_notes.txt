@@ -1,0 +1,41 @@
+R1 manuscript integration
+
+Files are independent: hardware_kcf (a), hardware_si (b), trajectory_tracking,
+position_error, and heading_error. The three quantitative plots have legends
+and no panel letters. Legends sit at the upper right in two rows, clear of data.
+The former combined tracking_errors plot and alternate unlabeled versions have
+been removed. Only finalized assets are kept in paper_r1/final. Hardware times are retained at
+the bottom right, clear of the robot's face and body.
+Each hardware strip samples task time approximately 1, 17, 37, 57, 77, and
+100 s: start, four distinct subsequent vertices, then return after the 99.27 s
+reference completes. Both controllers use the same times and fixed crop.
+The snapshots directory also contains every selected photograph separately,
+with its timestamp and floor graphics, for flexible manuscript arrangements.
+
+Blue: KCF MPC. Red: single-integrator MPC. Dotted black: configured reference.
+Times typography matches the supplied RSS 2027 template. All axes are grid-free.
+Heading units are displayed using the degree symbol, not the word deg.
+
+Photographic overlays: dots are flat disks in the Z=0 ground plane, projected
+through an estimated pinhole camera. There is no glow, shadow, vertical offset,
+or removal of source-image content. Pose/time registration is approximate and
+is separate from quantitative measurements. Selected footage must contain no
+visible people.
+
+Quantitative scope: one trial per separately tuned controller; costs and iCEM
+settings differ. Same-time reference clocks agree with all saved horizons.
+Metrics use identical valid intervals, without extrapolation or interpolation
+over feedback gaps exceeding 100 ms. Position/heading RMSE are 3.10 cm / 1.76°
+for KCF and 7.70 cm / 4.21° for SI.
+
+Animations: plots play the 99.267 s task at approximately 10x speed; hardware
+GIFs show the full traversal at approximately 10x speed, task time 1-100 s. Each GIF
+has numbered lossless PNG frames at 12 fps, with timing.json beside the frames.
+Static hardware panels show six frames; hardware GIFs sample real source frames
+throughout the traversal. Source PTS and estimated task times are recorded.
+
+Layout: the two hardware strips can form a full-width opening results teaser
+below the title. Put quantitative plots with the experiments. The figure*
+environment spans both columns. Its [t] placement requests a page top, and does
+not guarantee the first page in the supplied two-column class. No title, margin,
+or class modifications are included in these asset snippets.

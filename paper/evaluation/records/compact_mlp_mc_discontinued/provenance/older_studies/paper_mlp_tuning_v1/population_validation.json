@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "engine": "native32_direct_mlp_fp32",
+  "distinct_initial_states": 4,
+  "distinct_command_sequences_per_state": 32,
+  "horizon": 20,
+  "maximum_normalized_error": 0.00013417818991001695,
+  "batch_permutation_exact": true,
+  "checkpoint_unchanged": true
+}

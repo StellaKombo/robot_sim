@@ -1,0 +1,30 @@
+{
+  "coordinate_convention": "Motive Z-up; forward +X and left +Y, confirmed by the experimenter",
+  "image_coordinates": "960 x 540 preview pixels; landmark coordinates are manual visual annotations",
+  "landmarks": ["head_mesh_center", "mean_ankle_pitch_center"],
+  "kcf": [
+    {"video_s": 96, "head": [514, 176], "ankles": [504, 346]},
+    {"video_s": 108, "head": [295, 176], "ankles": [298, 368]},
+    {"video_s": 120, "head": [557, 171], "ankles": [557, 389]},
+    {"video_s": 128, "head": [584, 175], "ankles": [583, 390]},
+    {"video_s": 140, "head": [410, 171], "ankles": [410, 333]},
+    {"video_s": 148, "head": [409, 176], "ankles": [410, 332]},
+    {"video_s": 160, "head": [382, 177], "ankles": [385, 410]},
+    {"video_s": 168, "head": [379, 174], "ankles": [391, 411]},
+    {"video_s": 180, "head": [556, 172], "ankles": [556, 340]},
+    {"video_s": 188, "head": [562, 172], "ankles": [548, 342]}
+  ],
+  "si": [
+    {"video_s": 78, "head": [535, 174], "ankles": [523, 345]},
+    {"video_s": 90, "head": [300, 175], "ankles": [301, 369]},
+    {"video_s": 102, "head": [538, 171], "ankles": [541, 389]},
+    {"video_s": 110, "head": [570, 171], "ankles": [568, 389]},
+    {"video_s": 122, "head": [411, 171], "ankles": [416, 333]},
+    {"video_s": 130, "head": [415, 173], "ankles": [415, 332]},
+    {"video_s": 142, "head": [385, 176], "ankles": [389, 409]},
+    {"video_s": 150, "head": [379, 171], "ankles": [388, 410]},
+    {"video_s": 162, "head": [552, 171], "ankles": [550, 339]},
+    {"video_s": 170, "head": [567, 174], "ankles": [554, 342]}
+  ],
+  "calibration_scope": "Estimated geometric projection for illustrative target-path overlays. Quantitative tracking is computed exclusively in the logged world frame."
+}

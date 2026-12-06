@@ -1,0 +1,31 @@
+% Three independent quantitative figures: move, resize or group them as needed.
+% Load graphicx; the supplied RSS template already loads times.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/trajectory_tracking.pdf}
+  \caption{Hardware star tracking. Measured world paths for KCF and
+  single-integrator (SI) MPC are compared with the configured reference.
+  One trial is shown per separately tuned controller.}
+  \label{fig:star-trajectory}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/position_error.pdf}
+  \caption{Euclidean position tracking error. Time-weighted position RMSE is
+  3.10\,cm for KCF and 7.70\,cm for SI. Metrics use 98.713\,s of common valid feedback from a
+  99.267\,s task, excluding staging and final hold. There is one trial per
+  separately tuned controller; feedback gaps above 100\,ms are not interpolated.}
+  \label{fig:star-position-error}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/heading_error.pdf}
+  \caption{Absolute wrapped heading tracking error. Time-weighted heading RMSE
+  is $1.76^\circ$ for KCF and $4.21^\circ$ for SI, using the same common valid
+  feedback intervals as the position metric. One trial is shown per separately
+  tuned controller.}
+  \label{fig:star-heading-error}
+\end{figure}
+% All three plots already include legends and have no panel letters.

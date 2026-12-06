@@ -1,0 +1,84 @@
+{
+  "version": 6,
+  "colors": {
+    "kcf": "#1F77B4",
+    "si": "#D62728",
+    "reference": "#222222",
+    "reference_highlight": "#F28E2B",
+    "obstacle_annotation": "#A8D5BA",
+    "text": "#262626",
+    "phase_band": "#F3F1EC",
+    "background": "#FFFFFF"
+  },
+  "reference": {
+    "linestyle": ":",
+    "linewidth_pt": 1.0,
+    "dash_capstyle": "round",
+    "ground_dot_radius_m": 0.014,
+    "ground_dot_spacing_m": 0.05,
+    "ground_alpha": 0.95,
+    "ground_z_m": 0.0
+  },
+  "running_reference": {
+    "color_key": "reference_highlight",
+    "dash_length_m": 0.11,
+    "dash_gap_m": 0.075,
+    "ground_line_width_m": 0.018,
+    "start_circle_radius_m": 0.105,
+    "goal_star_radius_m": 0.22,
+    "ground_z_m": 0.0,
+    "alpha": 0.95
+  },
+  "fonts": {
+    "latex_package": "times",
+    "raster_family": "Nimbus Roman",
+    "body_pt": 8,
+    "tick_pt": 7,
+    "panel_label_pt": 9
+  },
+  "axes": {
+    "grid": false,
+    "top_spine": true,
+    "right_spine": true
+  },
+  "legend": {
+    "fontsize_pt": 7,
+    "frameon": false,
+    "handlelength": 1.5,
+    "columnspacing": 1.0,
+    "borderpad": 0.35,
+    "labelspacing": 0.3,
+    "borderaxespad": 0.4,
+    "edgecolor": "#666666",
+    "border_linewidth_pt": 0.4
+  },
+  "exports": {
+    "png_width_px": 2600,
+    "compact_png_height_px": 2600,
+    "animation_width_px": 1600,
+    "gif_width_px": 1000,
+    "compact_animation_height_px": 1600,
+    "compact_gif_height_px": 1000,
+    "gif_fps": 12,
+    "plot_animation_speedup": 10,
+    "hardware_animation_speedup": 10,
+    "paper_dpi": 600
+  },
+  "framework": {
+    "colors": {
+      "ink": "#262626",
+      "muted": "#646464",
+      "bordergray": "#BBBBBB",
+      "panelgray": "#FAFAFA",
+      "modelblue": "#F0F6FB",
+      "nodeblue": "#E1EEF8"
+    },
+    "body_pt": 7.5,
+    "supporting_pt": 6.5,
+    "heading_pt": 8.8,
+    "native_width_tex_pt": 515,
+    "native_height_tex_pt": 250,
+    "learned_components_color_key": "kcf",
+    "svg_fonts": "outlined for portable mathematical typography; edit wording and equations in the TeX master"
+  }
+}

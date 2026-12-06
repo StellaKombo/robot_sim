@@ -1,0 +1,2 @@
+pair,mode,run,outcome,full_duration,position_rmse_cm,heading_rmse_degrees,worker_mean_ms,request_p99_ms,completed_requests
+fixed_000,fixed,mlp_matched_v2_fixed_000,complete,True,15.155499346488632,2.3073621197248415,9.986539589176958,11.292361040032116,1497

@@ -1,0 +1,26 @@
+{
+  "shared_backend_methods_identical": {
+    "lift": true,
+    "rollout": true,
+    "native_rollout": true,
+    "reset_optimizer": true,
+    "optimizer_state": true,
+    "restore_optimizer_state": true,
+    "solve_icem": true
+  },
+  "common_cost_and_compilation_suffix_identical": true,
+  "settings_identical_except_output_cache_path": true,
+  "numerical_predictor_only_change": "MLP native32 predictor replaces KCF; frozen KCF native arithmetic and kernels unchanged",
+  "gpu_launch_layout": {
+    "population_threads": 512,
+    "population_blocks": "one per candidate",
+    "prefix_blocks": 32,
+    "prefix_threads": 512,
+    "prefix_shared_bytes": 85792
+  },
+  "iteration_counts": {
+    "kcf": 3,
+    "mlp": 3,
+    "historical_si": 2
+  }
+}

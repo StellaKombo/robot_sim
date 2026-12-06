@@ -1,0 +1,7 @@
+{
+  "state": "complete",
+  "planned_trials": 1,
+  "completed_trials": 1,
+  "run": "one_check_mlp_i10_p512_d125_e20_stop_turn_go_tune01",
+  "updated_unix": 1796274138.750053
+}

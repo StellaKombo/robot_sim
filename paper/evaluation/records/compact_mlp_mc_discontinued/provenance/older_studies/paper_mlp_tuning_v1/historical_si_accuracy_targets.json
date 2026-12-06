@@ -1,0 +1,65 @@
+{
+  "target_baseline": "SI",
+  "source": "/home/subuntu/Documents/robot_sim/data/data/paper_mc_tracking_full_v2/stage1/balanced_54/final/group_metrics.csv",
+  "source_sha256": "cc39ebb3176aebda01fb35cc2270434f455d35ef716c8e1d5d43e665033bb006",
+  "scope": "Historical SI per-task means provide the screening accuracy targets. These are not hard state-error constraints or statistical equivalence bounds. Final acceptance requires validation against SI on matched reference and initial-state cases.",
+  "runtime": "No latency ceiling in accuracy selection. Keep actual runtime, p99 and deadline misses.",
+  "targets": {
+    "fixed": {
+      "position_rmse_cm": 3.9313248178304914,
+      "heading_rmse_degrees": 1.7160814122811185,
+      "position_sample_sd_cm": 1.0314658641478291,
+      "heading_sample_sd_degrees": 0.4403257213424385,
+      "trials": 54
+    },
+    "lissajous": {
+      "position_rmse_cm": 3.707667068859484,
+      "heading_rmse_degrees": 1.9449316224531765,
+      "position_sample_sd_cm": 0.7119003589448057,
+      "heading_sample_sd_degrees": 0.025290568459028547,
+      "trials": 54
+    },
+    "waypoints": {
+      "position_rmse_cm": 4.859424612530727,
+      "heading_rmse_degrees": 1.4101697229226193,
+      "position_sample_sd_cm": 0.5836665425143449,
+      "heading_sample_sd_degrees": 0.13943981260371022,
+      "trials": 54
+    },
+    "rounded_square": {
+      "position_rmse_cm": 2.56854641542522,
+      "heading_rmse_degrees": 1.4364195583931545,
+      "position_sample_sd_cm": 0.18895223208575732,
+      "heading_sample_sd_degrees": 0.02534545567479562,
+      "trials": 54
+    },
+    "hairpin": {
+      "position_rmse_cm": 2.4847379318068077,
+      "heading_rmse_degrees": 1.5461749719849949,
+      "position_sample_sd_cm": 0.17758136469675284,
+      "heading_sample_sd_degrees": 0.023072241799303395,
+      "trials": 54
+    },
+    "slalom": {
+      "position_rmse_cm": 3.465309752450562,
+      "heading_rmse_degrees": 1.7810432062844328,
+      "position_sample_sd_cm": 0.3547473595166164,
+      "heading_sample_sd_degrees": 0.06321541891588,
+      "trials": 54
+    },
+    "stop_turn_go": {
+      "position_rmse_cm": 4.756537487661759,
+      "heading_rmse_degrees": 1.855453846369335,
+      "position_sample_sd_cm": 0.38875719903047334,
+      "heading_sample_sd_degrees": 0.06177606479493329,
+      "trials": 54
+    },
+    "star": {
+      "position_rmse_cm": 3.986088633978252,
+      "heading_rmse_degrees": 1.4817004629413535,
+      "position_sample_sd_cm": 0.2994432793021427,
+      "heading_sample_sd_degrees": 0.02577967466436905,
+      "trials": 54
+    }
+  }
+}

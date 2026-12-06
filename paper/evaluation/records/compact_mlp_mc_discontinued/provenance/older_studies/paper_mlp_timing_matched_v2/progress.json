@@ -1,0 +1,55 @@
+{
+  "state": "stopped_mlp_faster",
+  "completed_runs": 1,
+  "planned_runs": 432,
+  "last_run": "mlp_matched_v2_fixed_000",
+  "updated_unix": 1796270980.0737677,
+  "records": [
+    {
+      "pair": "fixed_000",
+      "mode": "fixed",
+      "replicate": 0,
+      "seed": 20264129,
+      "prediction_model": "mlp",
+      "run": "mlp_matched_v2_fixed_000",
+      "outcome": "complete",
+      "full_duration": true,
+      "observed_seconds": 29.99999999999425,
+      "requested_seconds": 30.0,
+      "scored_samples": 2228,
+      "position_rmse_cm": 15.155499346488632,
+      "heading_rmse_degrees": 2.3073621197248415,
+      "mean_position_error_cm": 11.852933871162048,
+      "position_p95_cm": 29.198974640604163,
+      "solve_ms": {
+        "n": 1497,
+        "mean": 9.986539589176958,
+        "sd": 0.2277871079809057,
+        "p99": 10.688238799866667,
+        "maximum": 12.46359799961283
+      },
+      "request_latency_ms": {
+        "n": 1497,
+        "mean": 10.543771807615041,
+        "sd": 0.24519481239816765,
+        "p99": 11.292361040032116,
+        "maximum": 13.102326999614888
+      },
+      "solve_budget_miss_count": 0,
+      "solve_failures": 0,
+      "policy_tick_count": 1500,
+      "handover_reasons": {
+        "buffered": 1495,
+        "reset_discard": 1,
+        "shutdown": 1
+      },
+      "physics_wall_seconds": 30.00052548199983,
+      "compact_sha256": "9d88ca5ca299a146cfc3f3256427b89d950c6aed5c6015ae822af6a158fa4de6",
+      "source_trace_sha256": "67b85562fb1099730dc4e22cff653786b4ee7da871d8539596423db45de203bb",
+      "full_diagnostics_retained": true,
+      "initial_state_matches_original": true,
+      "controller_settings_match_original": true,
+      "pilot": false
+    }
+  ]
+}

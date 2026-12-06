@@ -1,0 +1,326 @@
+{
+  "results_dir": "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43",
+  "checkpoint": "final",
+  "device": "cpu",
+  "backend": "jax",
+  "solver": "icem",
+  "icem": {
+    "population": 512,
+    "iterations": 10,
+    "elites": 20,
+    "decay": 1.25,
+    "noise_beta": 3.0,
+    "initial_std": 0.25,
+    "warm_std": 0.1,
+    "reference_initialization": true,
+    "momentum": 0.1,
+    "reuse_fraction": 0.3,
+    "command_rate_limits": [
+      1.5,
+      1.5,
+      2.0
+    ]
+  },
+  "jax": {
+    "platform": "gpu",
+    "preallocate": false,
+    "compilation_cache_dir": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_mc_tuned_v1/jax_cache",
+    "pinned_host_output": true,
+    "scan_unroll": 20,
+    "compiler_options": {
+      "xla_gpu_enable_command_buffer": "FUSION,CUBLAS,CUBLASLT,CUDNN,CUSTOM_CALL,CONDITIONAL,WHILE",
+      "xla_gpu_graph_min_graph_size": 1,
+      "xla_gpu_command_buffer_unroll_loops": true
+    }
+  },
+  "dtype": "float32",
+  "num_threads": 4,
+  "cpu_affinity": [
+    0,
+    2,
+    4,
+    6
+  ],
+  "warmup": true,
+  "freeze_gc_after_warmup": true,
+  "wait_for_first_state": true,
+  "live_command_deadline": 0.02,
+  "live_plan_max_age": 0.4,
+  "live_feedback_timeout": 0.1,
+  "command_application_lead_steps": 1,
+  "live_handover": {
+    "initial_steps": 2,
+    "minimum_steps": 2,
+    "maximum_steps": 8,
+    "latency_window": 8,
+    "margin_seconds": 0.002
+  },
+  "live_trace": {
+    "enabled": true,
+    "capacity": 15000,
+    "directory": "/home/subuntu/Documents/robot_sim/KCF_MPC/logs/kcf/live_traces"
+  },
+  "horizon": 20,
+  "tracking_feature_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "state_weights": [
+    450.0,
+    450.0,
+    240.0,
+    240.0,
+    20.0,
+    20.0,
+    5.0,
+    100.0,
+    100.0,
+    20.0
+  ],
+  "terminal_state_weights": [
+    1350.0,
+    1350.0,
+    1800.0,
+    1800.0,
+    50.0,
+    50.0,
+    10.0,
+    300.0,
+    300.0,
+    60.0
+  ],
+  "input_weight": 0.2,
+  "prediction_model": "mlp",
+  "prediction_sample_period": 0.02,
+  "command_change_weights": [
+    10.0,
+    10.0,
+    10.0
+  ],
+  "single_integrator_gains": {
+    "state_weights": [
+      150.0,
+      150.0,
+      80.0,
+      80.0,
+      20.0,
+      20.0,
+      5.0,
+      100.0,
+      100.0,
+      20.0
+    ],
+    "terminal_state_weights": [
+      450.0,
+      450.0,
+      600.0,
+      600.0,
+      50.0,
+      50.0,
+      10.0,
+      300.0,
+      300.0,
+      60.0
+    ],
+    "input_weight": 0.2,
+    "command_change_weights": [
+      10.0,
+      10.0,
+      10.0
+    ],
+    "icem": {
+      "iterations": 2,
+      "warm_std": 0.1
+    },
+    "standing_hold": {
+      "heading_gain": 1.5
+    }
+  },
+  "standing_hold": {
+    "enter_position_m": 0.025,
+    "exit_position_m": 0.045,
+    "enter_heading_rad": 0.03490658503988659,
+    "exit_heading_rad": 0.05235987755982989,
+    "enter_linear_speed_mps": 0.1,
+    "enter_yaw_rate_rps": 0.2,
+    "settle_seconds": 0.02,
+    "heading_gain": 3.0,
+    "yaw_rate_damping": 0.2
+  },
+  "reference_mode": "stop_turn_go",
+  "reference_workspace": {
+    "center_xy": [
+      0.0,
+      0.0
+    ],
+    "size_xy": [
+      5.0,
+      5.0
+    ],
+    "margin": 0.5
+  },
+  "reference": [
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -1.0
+  ],
+  "reference_startup": {
+    "hold_seconds": 0.5,
+    "transition_seconds": 3.0,
+    "maximum_linear_speed": 0.4,
+    "maximum_yaw_rate": 0.6,
+    "initial_pose": null
+  },
+  "lissajous_reference": {
+    "center_xy": [
+      0.0,
+      0.0
+    ],
+    "half_width": 1.5,
+    "half_height": 0.75,
+    "omega": 0.2
+  },
+  "waypoint_reference": {
+    "times_s": [
+      0.0,
+      2.0,
+      6.0,
+      8.0,
+      12.0,
+      14.0,
+      18.0,
+      20.0
+    ],
+    "poses": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.6,
+        0.0,
+        0.0
+      ],
+      [
+        0.6,
+        0.0,
+        0.0
+      ],
+      [
+        0.6,
+        0.4,
+        0.4
+      ],
+      [
+        0.6,
+        0.4,
+        0.4
+      ],
+      [
+        0.0,
+        0.4,
+        0.0
+      ],
+      [
+        0.0,
+        0.4,
+        0.0
+      ]
+    ]
+  },
+  "rounded_square_reference": {
+    "start_pose": [
+      -0.5,
+      -1.3,
+      0.0
+    ],
+    "speed": 0.3,
+    "turn_radius": 0.5,
+    "straight_length": 1.0,
+    "clockwise": false
+  },
+  "hairpin_reference": {
+    "start_pose": [
+      -0.6,
+      -0.6,
+      0.0
+    ],
+    "speed": 0.3,
+    "turn_radius": 0.5,
+    "straight_length": 1.2,
+    "clockwise": false
+  },
+  "slalom_reference": {
+    "start_pose": [
+      -1.6,
+      -0.4,
+      0.0
+    ],
+    "speed": 0.3,
+    "turn_radius": 0.5,
+    "straight_length": 0.3,
+    "heading_amplitude": 0.7853981633974483,
+    "clockwise": false,
+    "cycles": 1,
+    "stop_seconds": 1.0
+  },
+  "stop_turn_go_reference": {
+    "start_pose": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "speed": 0.3,
+    "distance": 0.6,
+    "yaw_rate": 0.6,
+    "dwell_seconds": 1.0,
+    "turn_angles": [
+      1.5707963267948966,
+      -1.5707963267948966,
+      3.141592653589793
+    ]
+  },
+  "star_reference": {
+    "center_xy": [
+      0.0,
+      0.0
+    ],
+    "radius": 1.5,
+    "rotation": 1.5707963267948966,
+    "speed": 0.3,
+    "yaw_rate": 0.6,
+    "dwell_seconds": 0.5,
+    "clockwise": false
+  },
+  "input_lower_bounds": [
+    -0.459801,
+    -0.462779,
+    -0.944198
+  ],
+  "input_upper_bounds": [
+    0.487012,
+    0.461249,
+    0.955684
+  ],
+  "seed": 42
+}

@@ -1,0 +1,553 @@
+{
+  "version": 1,
+  "name": "paper_mlp_one_check_v1",
+  "base_settings": {
+    "results_dir": "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43",
+    "checkpoint": "final",
+    "device": "cpu",
+    "backend": "jax",
+    "solver": "icem",
+    "icem": {
+      "population": 42,
+      "iterations": 3,
+      "elites": 10,
+      "decay": 6.0,
+      "noise_beta": 3.0,
+      "initial_std": 0.25,
+      "warm_std": 0.1,
+      "reference_initialization": true,
+      "momentum": 0.1,
+      "reuse_fraction": 0.3,
+      "command_rate_limits": [
+        1.5,
+        1.5,
+        2.0
+      ]
+    },
+    "jax": {
+      "platform": "gpu",
+      "preallocate": false,
+      "compilation_cache_dir": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/jax_cache",
+      "pinned_host_output": true,
+      "scan_unroll": 20,
+      "compiler_options": {
+        "xla_gpu_enable_command_buffer": "FUSION,CUBLAS,CUBLASLT,CUDNN,CUSTOM_CALL,CONDITIONAL,WHILE",
+        "xla_gpu_graph_min_graph_size": 1,
+        "xla_gpu_command_buffer_unroll_loops": true
+      }
+    },
+    "dtype": "float32",
+    "num_threads": 4,
+    "cpu_affinity": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "warmup": true,
+    "freeze_gc_after_warmup": true,
+    "wait_for_first_state": true,
+    "live_command_deadline": 0.02,
+    "live_plan_max_age": 0.4,
+    "live_feedback_timeout": 0.1,
+    "command_application_lead_steps": 1,
+    "live_handover": {
+      "initial_steps": 2,
+      "minimum_steps": 2,
+      "maximum_steps": 8,
+      "latency_window": 8,
+      "margin_seconds": 0.002
+    },
+    "live_trace": {
+      "enabled": true,
+      "capacity": 15000,
+      "directory": "/home/subuntu/Documents/robot_sim/KCF_MPC/logs/kcf/live_traces"
+    },
+    "horizon": 20,
+    "tracking_feature_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "state_weights": [
+      150.0,
+      150.0,
+      80.0,
+      80.0,
+      20.0,
+      20.0,
+      5.0,
+      100.0,
+      100.0,
+      20.0
+    ],
+    "terminal_state_weights": [
+      450.0,
+      450.0,
+      600.0,
+      600.0,
+      50.0,
+      50.0,
+      10.0,
+      300.0,
+      300.0,
+      60.0
+    ],
+    "input_weight": 0.2,
+    "prediction_model": "mlp",
+    "prediction_sample_period": 0.02,
+    "command_change_weights": [
+      10.0,
+      10.0,
+      10.0
+    ],
+    "single_integrator_gains": {
+      "state_weights": [
+        150.0,
+        150.0,
+        80.0,
+        80.0,
+        20.0,
+        20.0,
+        5.0,
+        100.0,
+        100.0,
+        20.0
+      ],
+      "terminal_state_weights": [
+        450.0,
+        450.0,
+        600.0,
+        600.0,
+        50.0,
+        50.0,
+        10.0,
+        300.0,
+        300.0,
+        60.0
+      ],
+      "input_weight": 0.2,
+      "command_change_weights": [
+        10.0,
+        10.0,
+        10.0
+      ],
+      "icem": {
+        "iterations": 2,
+        "warm_std": 0.1
+      },
+      "standing_hold": {
+        "heading_gain": 1.5
+      }
+    },
+    "standing_hold": {
+      "enter_position_m": 0.025,
+      "exit_position_m": 0.045,
+      "enter_heading_rad": 0.03490658503988659,
+      "exit_heading_rad": 0.05235987755982989,
+      "enter_linear_speed_mps": 0.1,
+      "enter_yaw_rate_rps": 0.2,
+      "settle_seconds": 0.02,
+      "heading_gain": 3.0,
+      "yaw_rate_damping": 0.2
+    },
+    "reference_mode": "stop_turn_go",
+    "reference_workspace": {
+      "center_xy": [
+        0.0,
+        0.0
+      ],
+      "size_xy": [
+        5.0,
+        5.0
+      ],
+      "margin": 0.5
+    },
+    "reference": [
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "reference_startup": {
+      "hold_seconds": 0.5,
+      "transition_seconds": 3.0,
+      "maximum_linear_speed": 0.4,
+      "maximum_yaw_rate": 0.6,
+      "initial_pose": null
+    },
+    "lissajous_reference": {
+      "center_xy": [
+        0.0,
+        0.0
+      ],
+      "half_width": 1.5,
+      "half_height": 0.75,
+      "omega": 0.2
+    },
+    "waypoint_reference": {
+      "times_s": [
+        0.0,
+        2.0,
+        6.0,
+        8.0,
+        12.0,
+        14.0,
+        18.0,
+        20.0
+      ],
+      "poses": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.6,
+          0.0,
+          0.0
+        ],
+        [
+          0.6,
+          0.0,
+          0.0
+        ],
+        [
+          0.6,
+          0.4,
+          0.4
+        ],
+        [
+          0.6,
+          0.4,
+          0.4
+        ],
+        [
+          0.0,
+          0.4,
+          0.0
+        ],
+        [
+          0.0,
+          0.4,
+          0.0
+        ]
+      ]
+    },
+    "rounded_square_reference": {
+      "start_pose": [
+        -0.5,
+        -1.3,
+        0.0
+      ],
+      "speed": 0.3,
+      "turn_radius": 0.5,
+      "straight_length": 1.0,
+      "clockwise": false
+    },
+    "hairpin_reference": {
+      "start_pose": [
+        -0.6,
+        -0.6,
+        0.0
+      ],
+      "speed": 0.3,
+      "turn_radius": 0.5,
+      "straight_length": 1.2,
+      "clockwise": false
+    },
+    "slalom_reference": {
+      "start_pose": [
+        -1.6,
+        -0.4,
+        0.0
+      ],
+      "speed": 0.3,
+      "turn_radius": 0.5,
+      "straight_length": 0.3,
+      "heading_amplitude": 0.7853981633974483,
+      "clockwise": false,
+      "cycles": 1,
+      "stop_seconds": 1.0
+    },
+    "stop_turn_go_reference": {
+      "start_pose": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "speed": 0.3,
+      "distance": 0.6,
+      "yaw_rate": 0.6,
+      "dwell_seconds": 1.0,
+      "turn_angles": [
+        1.5707963267948966,
+        -1.5707963267948966,
+        3.141592653589793
+      ]
+    },
+    "star_reference": {
+      "center_xy": [
+        0.0,
+        0.0
+      ],
+      "radius": 1.5,
+      "rotation": 1.5707963267948966,
+      "speed": 0.3,
+      "yaw_rate": 0.6,
+      "dwell_seconds": 0.5,
+      "clockwise": false
+    },
+    "input_lower_bounds": [
+      -0.459801,
+      -0.462779,
+      -0.944198
+    ],
+    "input_upper_bounds": [
+      0.487012,
+      0.461249,
+      0.955684
+    ],
+    "seed": 42
+  },
+  "profiles": [
+    {
+      "name": "iterations5_population84",
+      "changes": {
+        "icem": {
+          "iterations": 5,
+          "population": 84
+        }
+      }
+    }
+  ],
+  "protected_hashes": {
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/util/utils.py": "5d933d03cdf4ce39e880542ada9598dad12144e5bd6da1693701f4557e8baa03",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/util/experiment_util.py": "54188d527d870c42540be2d5701930cbaa453938d6892a3d5bfaf725c925484e",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/util/__init__.py": "bb4607371bc46f8a9f34ac7ecf2b9a3725ffd12eb59899d2fc187f6bfa9aba33",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/config/mpc_config.py": "06385e00a30bf5b50a08471211026fffd6e733133e1cb2662e7f937d27cdf2b6",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/config/__init__.py": "32194af7cddcd8956f4b663f957a220eb574e913667b42032ec915f33a6750cb",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/config/model_config.py": "e47f737ddbf5a1228e62c94021be9a19516f44d818440b5799561d38a773e6ba",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/models/normalization.py": "d00de04d211c460a2bcdb6271bd5ac55829910768520ab9899172eed4bdbcd19",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/models/model.py": "b810702a59b0955ae1e35f61318c2e3c5eea9aab09d67e3ca258f5dc9c5aa503",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/models/transition.py": "8ab437f0d998d9a99e0fd4a0e35f1fbdfe52c72fcc33846e92f41bff94242019",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/models/__init__.py": "39f853cff8c2a15cc2fe331295efd943ce48828c8f758fefa8a62efebca801db",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/models/projected.py": "39fc64c0a796a6af3b9a8b3d5dc2e21163c524a74994e9a7b0822473fb857666",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/models/layers.py": "fd03231873a6ee410c846fe76ae2eedaadd6277c62c6814567a7c8775388b03e",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/models/lifting.py": "571ec59c53a7027179f664d6536503506245641034dc9f2c9843fcc3d53cee75",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/models/kinematics.py": "8f4ddb2656194ab90084cf8fa9de14cae75ba6d3d5fd863e7c84391fdc932c8c",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/mpc_trace.py": "83769f9aabbf0f4b87cdcdcb1007386ba343b4851a7b4ea340a0111fe0310e75",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/mpc_handover.py": "2c633e200e67247d0c397a8328fe5a6aadbbbf198cb80bc5f356cc06a6ac6446",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/single_integrator.py": "d587cc0737232298e9a3bf42509b656f49735bf0bec09207cef03ba5a0e25bc9",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/tracking.py": "fbdbd62b1860c6810653e6eb3efd069a9440550b40c1d00e5707cdd4aaf536c6",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/projected_jax.py": "77c6b2a9a4dd11980cbdff4217fbd732ec44338657510adab0ae59d23edbfa24",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/mpc_buffered.py": "0d31bfa741a59477535e07c7eb354eb947ead50084339e84e3c27ca0a0d68065",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/icem.py": "de3c83d8c62f41e5e265d02dcac52f1b4ef8bf9f087392cbd764aa65bb3683aa",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/mpc_runtime.py": "59eeea84a5228a99f47893902808948c5faa4220c42b898fb5a93e3246248afa",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/jax_networks.py": "e7b05e53802f42bd09a518ffb62518bea2470f053c06eb51524483cbd2a9373a",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/mpc.py": "3963c49b1e1cd2d17481e1c3e196186437ed6dd76ef62527d7dd3326217aa9fd",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/native/projection.cuh": "a1cb68ee0d556c8446efc1a7999bccdfab720ac1f2128b8d562bcb782ddf2626",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/native/rollout.cu": "db87b650df195c812b4135e5cbcd200e5fa31249f429b4a13edbeabe1990c068",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/native/runtime.py": "f414560a6582e15f54ef571a89b5a1326caf13d5a65915d3b7bdfeb52caa55d0",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/native/batch.cu": "dd2c0d4c2a958f2e647fc10305edd7031f4c8cd62e5c4761ec181bf98e3ef78c",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/native/__init__.py": "0fea3a0618524d87452669dfbb190aa0c6f96caded54a87291952972ee53e9e8",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/native/projection_rounding.cuh": "838bc1902b74fb89d6ba0fe8c165822a89b36583b1e2740b52a75ce590c95b46",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/mpc/native/rollout_ffi.cc": "1a0a91b43ae97de977584349c4e3e0e3551a124fbf269a64c2b5198f599b1c75",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/scripts/visual_recovery_trial.py": "7be21632e3768c2221d92b32739598b8d6b6d77f65f86ed8afd3478a8a073b6c",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/scripts/trial_config.py": "d05248d92e4dbbcd37c7c806abdb288e771495ea22107c7ad6308c7e982775cd",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/scripts/replay_live.py": "041aaf2d1134820c0add5f13bcb0c99f0b6abf374ccfdd0906aa527dfc81edcb",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/scripts/benchmark_runtime.py": "2d5e2b33adbb3cd30ee5488b7fa8374bf95ba9099dd68498bc44b072ad26f33b",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/KCF_MPC/scripts/headless_validation.py": "19b483d36c713c70f4da919e0152653c65dbd7c2fda143a24e98af3b0fe0b972",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/sim/single/control_joy.py": "ed5e11cf73498351d4b4071f56191989f529583d760e2dbf8c60acdbbbc555a9",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/sim/single/control_kb.py": "62b7bf92eea7d32bf9592333d4cb45dac33247da6b9c6e9d001d3ca0c172d55e",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/sim/single/simulation.py": "9be538faa0d3a475f495a09613f79aa9a6a34ef9af554cf6c3e0b8fa9ae63305",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/sim/single/control_custom.py": "160620ba395c242277070a34807ea0039e642e3fadb47913b96d183400e41ccb",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/sim/single/control_base.py": "77900bf0606543cee0fa41b9993c67538dae1c014dfa5aa0a373c37ee8aa73ac",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/paper/evaluation/trial_worker.py": "a1ecaef03c255b3be032cb4eccf728206b5e0e57e918bde23c5a890c05f0c5be",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/paper/evaluation/monte_carlo.py": "a14aa2a9ca3b1d54a81104c25815250a443789fa3d3dcfc4e127f8a594138bb3",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/paper/evaluation/report_monte_carlo.py": "1034b1e82fa5b84bf6c9abb492257f5c01c4a5cc76c7d73d7a371250e21deb20",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/policy/config.py": "158e8c1872608dbf901c8f1666f09c593b5fa837a75e8119d97132d6ddbd0192",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/policy/actor.py": "1bf479ab376391f6cf89b3d85a039b504d874d21006c21474e445aad47916b3d",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/robot_config.py": "158e8c1872608dbf901c8f1666f09c593b5fa837a75e8119d97132d6ddbd0192",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/robot.py": "823710eaafc2e113a8fc881fcfe5dba8cfe9c478095ab6694f1be6b1ab83c54d",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/checkpoint.py": "10a09e3e513e4824dc73a0712c9eaf6c373dbec869bc1fd5a7764c39d2f55e95",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/__init__.py": "00ae3430d48e356705d5522d5f320de9df8950fe66eef5db130079f4d2f41d86",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/controller.py": "213bcef9b4ac39373d9d2116fb947e5b94e35526e2beb628576b4f9cb8b5df0f",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/reference.py": "245e06906b02c661d417c041a85e3c2eda1d5917ac64723787827669792c992d",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/device.py": "5d933d03cdf4ce39e880542ada9598dad12144e5bd6da1693701f4557e8baa03",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/profiles.py": "5d4129d0374f456b1012677baf421a3d2b46a32166ab34b0d49dbcba32625cb1",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/state/relative_frame.py": "207fd881769f85bdaaa70a74c6120d05ac88906ddefd02956b2e67ba01d419a6",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/state/frame.py": "0e6802317b8319f0f29cd0d2c69fb6b5d332df9cf6b637f8a04804be5023ddba",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/state/encoder.py": "738b68ba8e58c462eee3d949ce1b364a04e0cc7d1d5acdaea3070d0d03c374cf",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/state/__init__.py": "74646e9d2b1a0cc48d1ce7695514f69d039832926a79a5845dd07cfb2fea26b3",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/state/math_utils.py": "24ae770b7c161add23099f2aa8cf9d7f71ed9f77bffd7bee71ec0eafce80221e",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/config/mpc_config.py": "9cfa406826ed02c223a15fede9e3351d3f66d4cf858be1d8ac7d3f2d353d5257",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/config/__init__.py": "32194af7cddcd8956f4b663f957a220eb574e913667b42032ec915f33a6750cb",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/config/model_config.py": "68e0173881ee4807e3e5a938a67fb5cde41a365c28785e1f90eb34a7e79ec7d1",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/models/mlp_dynamics.py": "6ad75ea617a057faa1155d20e5e6a7d30e36fa7ecbd8044ed84bcfb2ee6c5563",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/models/normalization.py": "d00de04d211c460a2bcdb6271bd5ac55829910768520ab9899172eed4bdbcd19",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/models/model.py": "85b244765cb680b9772c09430c36da1db86d7596398dc41a0b51913434e3f424",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/models/transition.py": "8ab437f0d998d9a99e0fd4a0e35f1fbdfe52c72fcc33846e92f41bff94242019",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/models/__init__.py": "dc9e4d866c9ad86088e7eb93e006063847c59fde0e0a91a8edbbaae441f9b7d3",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/models/projected.py": "80b2dbc9e713d57bdea4ff060dd4c156e1ee1d35c6e9b8356fcd350e699ca66c",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/models/layers.py": "fd03231873a6ee410c846fe76ae2eedaadd6277c62c6814567a7c8775388b03e",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/models/lifting.py": "571ec59c53a7027179f664d6536503506245641034dc9f2c9843fcc3d53cee75",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/models/kinematics.py": "e76630d60357e74375245c7f7a200d5e78de2f02bf523eca6418519abd974b0e",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mpc_trace.py": "3811d446906be74318784d2490acb80a01ba6fcdda9e42963f30329c1b1292fa",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mpc_handover.py": "2c633e200e67247d0c397a8328fe5a6aadbbbf198cb80bc5f356cc06a6ac6446",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/single_integrator.py": "9e34877518d4cddc6803bf153a7bb2f42f9f8b2e8afc34caf33f6b03c716570e",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/tracking.py": "fbdbd62b1860c6810653e6eb3efd069a9440550b40c1d00e5707cdd4aaf536c6",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/projected_jax.py": "f6c2b3726773ebccd19b7d60a7704f460f9c32da3798c50d613d4857f1474b0b",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mpc_buffered.py": "40f6a738ba26a871aab3e2d271695a6974b709591a26c5d0eac4975fb8e61179",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mlp_jax_backend.py": "932b2136921896a4ed60cbef8c944b578982a7f76117f1cfd40e81e101cf6774",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/__init__.py": "0b97bda2170034a125fa442d31b7897d64ae2637d61c72534052e4498a21ae70",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/icem.py": "de3c83d8c62f41e5e265d02dcac52f1b4ef8bf9f087392cbd764aa65bb3683aa",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mpc_runtime.py": "59eeea84a5228a99f47893902808948c5faa4220c42b898fb5a93e3246248afa",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/jax_networks.py": "e7b05e53802f42bd09a518ffb62518bea2470f053c06eb51524483cbd2a9373a",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mpc.py": "52788b4e2814412ab737346235109a478981395b76dc96e0ec5806be517ebbed",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/native/projection.cuh": "ea0c5731a3d85ccb9daee50faa49102205c9a944eb2cb5cc9c0b293d3b7b0814",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/native/rollout.cu": "80d9a4f82f0f6f1fede768e9e73cf81edc50ede7788896e4468c43b3296d817b",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/native/runtime.py": "0040922c711471f4b3cfcd3247177517e0134e660d3c0650db33e0b0faa2a176",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/native/batch.cu": "52ab786ad45dc7303f803dd078ea86bcd2078d6366eb61b17a1cabce3a460f1f",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/native/__init__.py": "0fea3a0618524d87452669dfbb190aa0c6f96caded54a87291952972ee53e9e8",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/native/projection_rounding.cuh": "838bc1902b74fb89d6ba0fe8c165822a89b36583b1e2740b52a75ce590c95b46",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/native/rollout_ffi.cc": "b96166d0de2207680b540adfa5baecb6a43ee260dae859b6757c194fb70d0500",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mlp_native/rollout.cu": "93b8343276a0ad5c6c7dd264d1385efd433c8793ae8a3175ec3eef6d878400c8",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mlp_native/runtime.py": "8b3b290d7dab88adbe034cdd1473c52fdf0920891983e7721c60b42d28544672",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mlp_native/batch.cu": "5aeef9a06ac9911eb7da6ddf281ab38b82e35433524d5cae878eac5c00c8f83f",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mlp_native/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/kcf_mpc/mpc/mlp_native/rollout_ffi.cc": "230ed0fe95ad0c0aa94ac6470ad302c8557592c2c8ec8bfcc0220ffdc95f6e19",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/joystick_utils.py": "f0985b0fd09f0accbcd0a72d1074c342f21b4dfe259ee025e016505b7e5aeafa",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/finite_state_machine.py": "bd53c645ac43efded7ce734d733b11ba4191ca8b787b23b1ff7cd7db861de282",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/sensor_guard_utils.py": "9e5649e9a26ba09981807c0df625b961d535c74afe05c95ba13b63363f9cba5c",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/unitree_utils.py": "8e20c621f3df214a4997032f2e1de1feee43dcfdca997f63cf2eeab776c910a6",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/logger.py": "fe165aca4347b8b3238889f7f86cd6e9455fa3865b5b6ddb3ed0df06681f8979",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/experiment_utils.py": "f88c49bcadeb9de6760af327b2dd8f0f6931cb0c2228caa0446f100a04abfd2a",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/log_replay_utils.py": "9bb25f9781e72ba08aeacfbbcc15ec7273f4c94c70d6607bbea9020aa10abf39",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/policy.py": "c1a6aebca5700d59e85649d0bb292f89345ac757dc49ae2f5ba9c00016e1d36b",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/math_utils.py": "2b3aeebfdf11c8e57d6efea73504a77acd0b045cdfd204680a1831ad9e5599ae",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/locomotion/gait_library.py": "55fd180cbd4032cddfe8b9da0fcbcd9dba5e2834007e576d986730c2fa37db66",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/locomotion/body_pose.py": "1493b6687084a06e7de12aae72f3161fa9066d04fa7953e79dae678d5bf8259d",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/locomotion/crawl_modes.py": "d30beb6da555e3d59cf14bc531604644df290c822ddb0bd39d905e01921485db",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/deploy_robot/utils/locomotion/jog_modes.py": "00034fa22ee48d71d8f0aac4a45f869f8beaddbb4a86b66c7a544a9b574a364f",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/utils/kcf_controller.py": "4be0ac40f25d63f4c039e373f28b3ac1a5980e2a410706c5b219c80318bf7539",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/utils/joystick_utils.py": "8c8ea5ba9cf4fad4cd9660ce90b08f94d5e016a9834b7732a369a765c87293e5",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/utils/kcf_reference.py": "53d7fd41ef3f7f82e3ee0f8880f86d9fe3bccd6f9ff06eab2302188b3b7762d3",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/utils/zmq_utils.py": "333a7d268d9f39c92f04139329e7bf2ac681444f1d9ffcdf5411318d71c91e7d",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/utils/relative_frame.py": "281fdc2b09e9f6a1476f68456f6d83e7dcdb031f361a5c851b1a4219ab73f699",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/utils/g1_kcf_state.py": "9fd9d79c7c0d1ceb87ed00add8210d9883f2f74bece0fd24e6df6b4669890267",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/utils/math_utils.py": "24ae770b7c161add23099f2aa8cf9d7f71ed9f77bffd7bee71ec0eafce80221e",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_one_check_v1/source/utils/g1_kcf_state_frame.py": "a718742df131c454dbc7debc39dd48dd0d75f934116a4556a43afadc2e5ba494",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mc_tracking_full_v2/stage1/balanced_54/manifest.json": "83aa57b61126dd05982c0c157da22afb0581cd7dd26c40dab736ded9976044f0",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mc_tracking_full_v2/stage1/balanced_54/final/summary.json": "10aaee9c9b4d68e81f480b88e3f588fc376233176e2c5216c69a59a5ba7ff2d7",
+    "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43/config.json": "29879a76cb7895a8181924ea2d51665cf6992a5c3337632f0b14091001b1dfd3",
+    "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43/model_final.pt": "70474ca26a9f589ffc3142325bf32fec6b66778c45b4f53f2530f2b1b4968ba2",
+    "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_mlp_walk_onestep_seed43/normalization.npz": "dec9c28caedbd8df34e8d5c9509cf9bd9ec70047062b9050defc17e0ecd0572c",
+    "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_kcf_handoff_epoch03240/config.json": "e6ab9f829105a0e8d60980b3e7a6661cdcf34e69a9408e91776fb862c6807e6b",
+    "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_kcf_handoff_epoch03240/model_final.pt": "2734a056f563d7b7232d68510a3c16651dca408c7c5121f73a214bab08d93ee3",
+    "/home/subuntu/Documents/robot_sim/KCF_MPC/results/g1_kcf_handoff_epoch03240/normalization.npz": "dec9c28caedbd8df34e8d5c9509cf9bd9ec70047062b9050defc17e0ecd0572c",
+    "/home/subuntu/Documents/robot_sim/deploy_robot/models/g1/g1_29dof.xml": "37d826e842b5bfce2d377d3239a95e594da819437187cd53ed23937621137c72",
+    "/home/subuntu/Documents/robot_sim/deploy_robot/models/g1/g1_29dof_mode11.xml": "8ce57a6a846eacc1937cfcca1bad733f045ce3bf2d4fefe0955d10ffb66933a5",
+    "/home/subuntu/Documents/robot_sim/deploy_robot/models/g1/g1_29dof_mode11_backpack.xml": "fb3cab0530c1236614c79d96be57705c1e07d5b0b239767a45f87da9d1f61777",
+    "/home/subuntu/Documents/robot_sim/deploy_robot/models/g1/g1_29dof_mode11_backpack_scene.xml": "ffd6d81809860ed68888cb11bb2c0869314a8b29a5b3e8a07ff34948c78a279f",
+    "/home/subuntu/Documents/robot_sim/deploy_robot/models/g1/g1_29dof_mode11_scene.xml": "593866d46223feaf4768a7fa91385c9653927473e489f5b46a8adfe303746377",
+    "/home/subuntu/Documents/robot_sim/deploy_robot/models/g1/g1_29dof_scene.xml": "491c75b85162832b8be239447a8b66e895a53dbd2df6bc20a5026dcd61faf5d7",
+    "/home/subuntu/Documents/robot_sim/deploy_robot/policy/g1/g1_29dof_vel.onnx": "5b1aa771cf03b463ff5d477d9b8e19bbf8232d07d901b68f63b059edbdddcc15",
+    "/home/subuntu/Documents/robot_sim/data/data/paper_mc_tracking_full_v2/stage1/balanced_54/final/trial_metrics.csv": "15171d1fabffc467b7b2e597a13953ddee78aa40b886a87cdef48452ffcfe1bf",
+    "/home/subuntu/Documents/robot_sim/paper/evaluation/tune_mlp_mpc.py": "3ed94cf5711cec4efa51103a904dae019c2fac7cd1f47768a997da292758c7d3",
+    "/home/subuntu/Documents/robot_sim/paper/evaluation/mlp_timing.py": "ad86c95494850b18c8bac0783328ac623dd3028b6103740e9ba261cb068161a1",
+    "/home/subuntu/Documents/robot_sim/paper/evaluation/tune_mlp_accuracy.py": "980b33209b708a47b9ade5abdf8a8881cb171d57c2b312c45fee29fe9b7c8c10"
+  },
+  "predictor_validation": {
+    "passed": true,
+    "backend": "native32_direct_mlp_fp32",
+    "device": "cuda:0",
+    "probes": 96,
+    "horizon": 20,
+    "one_step_max_normalized_difference": 9.104119271796662e-06,
+    "rollout_max_normalized_difference": 0.00013417818991001695,
+    "population_rollout_matches_torch": true,
+    "optimizer_success": true,
+    "command_bounds_and_rate_limits_verified": true,
+    "checkpoint_sha256": "70474ca26a9f589ffc3142325bf32fec6b66778c45b4f53f2530f2b1b4968ba2",
+    "execution_engine": "native32_direct_mlp_fp32",
+    "common_cost_and_optimizer": true,
+    "source_audit": "source/deploy_robot/kcf_mpc/mpc/mlp_native/execution_audit.json"
+  },
+  "protocol": {
+    "purpose": "Exactly one requested check, no sweep.",
+    "comparison": "Only iterations 3->5 and initial population 42->84 change from the accepted MLP configuration; original costs, warm_std=.1, decay=6, horizon, predictor, scheduler and timing retained.",
+    "baseline_run": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_tuning_v1/runs/tune_mlp_si_costs_wide_stop_turn_go_tune01",
+    "planned_trials": 1
+  },
+  "cases": [
+    {
+      "pair": "stop_turn_go_tune01",
+      "mode": "stop_turn_go",
+      "replicate": 1,
+      "seed": 700002001,
+      "speed_scale": 1.0823250147634345,
+      "initial_pose": [
+        -0.02072612711588372,
+        -0.012105707545981878,
+        -0.033077568283499385
+      ],
+      "duration_seconds": 43.02,
+      "score_start_seconds": 3.5
+    }
+  ],
+  "jobs": [
+    {
+      "case": {
+        "pair": "stop_turn_go_tune01",
+        "mode": "stop_turn_go",
+        "replicate": 1,
+        "seed": 700002001,
+        "speed_scale": 1.0823250147634345,
+        "initial_pose": [
+          -0.02072612711588372,
+          -0.012105707545981878,
+          -0.033077568283499385
+        ],
+        "duration_seconds": 43.02,
+        "score_start_seconds": 3.5
+      },
+      "profile": "iterations5_population84",
+      "stage": "screen",
+      "run": "one_check_mlp_i5_p84_stop_turn_go_tune01"
+    }
+  ],
+  "accuracy_amendment": {
+    "recorded_unix": 1796272433.4929998,
+    "completed_trials": 16,
+    "reason": "User explicitly allows higher runtime for improved MLP tracking.",
+    "prior": {
+      "stage1": "Eight predefined profiles on new fixed-pose, rounded-square and stop-turn-go cases. Full durations.",
+      "selection": "First exclude falls, failures and profiles whose maximum per-case request p99 exceeds 20ms. Among remaining profiles with mean heading RMSE <= 110% of inherited, choose lowest mean position RMSE across all stage1 tasks. If none improves both metrics, record that no acceptable tuning improvement was found."
+    },
+    "added_profiles": [
+      "si_costs_iterations5",
+      "si_costs_iterations9",
+      "si_costs_population256_iterations7",
+      "narrow_population168_iterations7"
+    ],
+    "source_and_checkpoint": "Unchanged; only controller profile definitions and selection rule amended."
+  }
+}

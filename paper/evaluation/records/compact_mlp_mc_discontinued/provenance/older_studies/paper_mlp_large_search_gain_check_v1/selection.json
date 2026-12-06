@@ -1,0 +1,10 @@
+{
+  "selected_profile": "pose_weights3_large_search",
+  "source_trial": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_large_search_gain_check_v1/runs/gain_check_mlp_pose3_i10_p512_stop_turn_go_tune01",
+  "settings_path": "/home/subuntu/Documents/robot_sim/data/data/paper_mlp_large_search_gain_check_v1/selected_mpc_settings.json",
+  "reason": "Both position and heading RMSE improved relative to the user-selected larger-search baseline.",
+  "held_out_verified": false,
+  "monte_carlo_completed": false,
+  "larger_search_fixed": true,
+  "timing_budget_required": false
+}
