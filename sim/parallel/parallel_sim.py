@@ -1,766 +1,419 @@
-##
-#
-#  Parallel G1 simulation using MuJoCo Warp (GPU) + PyTorch policy
-#
-##
+"""29-DoF walking collection: preview-gated pilots, GPU1/2 rollouts and audits.
 
-# standard imports
+Logs store each state/action once. expand_log reconstructs the complete policy
+contract losslessly; observations use the recorded IMU inputs, not fresh sensors.
+"""
+
 import argparse
-import os
-import sys
-import time
-import math
+from collections import Counter
+import fcntl
+import gc
 import hashlib
 import json
+import os
 from pathlib import Path
-import numpy as np
-from dataclasses import dataclass
+import shutil
+import subprocess
+import sys
+import time
+import zipfile
 
-# torch imports
-import torch
-
-# mujoco, warp imports
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 import mujoco
-import mujoco_warp as mjwarp
+import numpy as np
+import torch
+import mujoco_warp as mw
 import warp as wp
+from policy.actor import WalkingActor
+from policy.config import G1Config, POLICY_PATH, XML_PATH
+from utils.math_utils import get_gravity_orientation_batch, world_to_body
+from utils.walk_commands import BEHAVIORS, PROFILES, SpatialTracker, behavior, make_program, validate_commands
 
-# custom imports
-ROOT_DIR = os.getenv("ROBOT_SIM_ROOT_DIR",
-                     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, ROOT_DIR)
-from policy.actor import load_policy
-from policy.config import G1Config
-from utils.math_utils import get_gravity_orientation_batch, q_to_rom, v_to_rom
-from utils.standing_commands import make_standing_schedule, standing_initial_bounds
-
-
-COMMAND_PROFILES = ("constant_zoh", "multi_step_zoh", "smooth", "multisine", "reversals")
-PROFILE_WEIGHTS = (0.30, 0.25, 0.20, 0.15, 0.10)
+DEFAULT = dict(collection_id='walk_kcf_corpus_v1', seed=20261121, gpus=[1, 2], batch_size=256,
+               shards=32, feedback_shards=4, feedback_batch_size=128, pilot_batch_size=128,
+               duration_s=60., feedback_duration_s=120., init_joint_noise=.01,
+               init_joint_velocity=.05, init_yaw_range=float(np.pi), init_xy_range=2.,
+               minimum_free_gb=2., policy_threads=1, maximum_failure_fraction=.01,
+               minimum_valid_fraction=.995, minimum_directed_transition_count=50)
 
 
-def dataset_paths(save_dir, profile, batch_size, samples, zoh_steps, seed, number):
-    """Keep full-order names discoverable by KCF_MPC/data_config.py."""
-    suffix = f"data_{profile}_B{batch_size}_T{samples}_zoh{zoh_steps}_seed{seed}_{number:02d}.npz"
-    return tuple(Path(save_dir) / f"{name}_{suffix}" for name in ("g1_23dof", "g1_rom"))
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def make_command_schedule(batch_size, queries, hold_steps, control_dt, lower, upper,
-                          rng, profile="mixed", weights=PROFILE_WEIGHTS):
-    """Bounded body commands on the policy clock; independent of the legacy RNG."""
-    if profile == "standing_focus":
-        return make_standing_schedule(batch_size, queries, control_dt, lower, upper, rng)
-    weights = np.asarray(weights, dtype=float)
-    if (weights.shape != (5,) or not np.isfinite(weights).all()
-            or np.any(weights < 0) or not np.isclose(weights.sum(), 1.)):
-        raise ValueError("five nonnegative profile weights must sum to one")
-    if profile not in (*COMMAND_PROFILES, "mixed"):
-        raise ValueError(f"unknown command profile: {profile}")
-    lower, upper = np.asarray(lower), np.asarray(upper)
-    if (lower.shape != (3,) or upper.shape != (3,) or not np.isfinite([lower, upper]).all()
-            or np.any(lower > 0) or np.any(upper < 0)):
-        raise ValueError("expanded command bounds must contain zero in all three axes")
-    # Largest-remainder allocation preserves the requested proportions in small batches.
-    counts = np.floor(batch_size * weights).astype(int)
-    counts[np.argsort(-(batch_size * weights - counts), kind="stable")[:batch_size-counts.sum()]] += 1
-    labels = np.repeat(COMMAND_PROFILES, counts) if profile == "mixed" else np.full(batch_size, profile)
-    rng.shuffle(labels)
-    names = np.array(["forward", "backward", "left", "right", "turn_left", "turn_right", "combined", "standing"])
-    directions = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0],
-                           [0, 0, 1], [0, 0, -1], [1, 1, .5], [0, 0, 0]])
-    behavior = np.empty(batch_size, dtype=int)
-    for label in np.unique(labels):
-        indices = np.flatnonzero(labels == label)
-        modes = np.arange(len(indices)) % len(names)
-        rng.shuffle(modes)
-        behavior[indices] = modes
-    direction = directions[behavior]
-    # Sample multiple speeds inside the configured box, never beyond policy limits.
-    target = direction * rng.uniform(.25, 1., (batch_size, 1))
-    target = np.where(target >= 0, target * upper, target * -lower)
-    segment = np.arange(queries) // hold_steps
-    levels = rng.uniform(.25, 1., (batch_size, segment[-1] + 2))
-    levels[:, 1::3] = 0.  # Explicit stopping intervals, not just small random commands.
-    command = np.empty((batch_size, queries, 3), dtype=np.float32)
-    clock = np.arange(queries) * control_dt
-    for index, label in enumerate(labels):
-        if label == "constant_zoh":
-            values = np.broadcast_to(target[index], (queries, 3))
-        elif label in ("multi_step_zoh", "smooth"):
-            gain = levels[index, segment]
-            if label == "smooth":
-                alpha = (np.arange(queries) % hold_steps) / hold_steps
-                alpha = alpha**2 * (3. - 2. * alpha)
-                previous = np.where(segment > 0, levels[index, np.maximum(segment-1, 0)], 0.)
-                gain = previous + alpha * (gain - previous)
-            values = gain[:, None] * target[index]
-        elif label == "multisine":
-            frequency = rng.uniform(.15, .6, (2, 3))
-            phase = rng.uniform(-np.pi, np.pi, (2, 3))
-            wave = np.sin(2*np.pi*clock[:, None, None]*frequency + phase)
-            envelope = np.minimum(clock / .5, np.maximum(0., clock[-1] - clock) / .5).clip(0., 1.)
-            values = target[index] * (wave[:, 0] * .65 + wave[:, 1] * .35) * envelope[:, None]
-        else:
-            gain = np.array([1., -1., 0.])[segment % 3]
-            values = gain[:, None] * target[index]
-        command[index] = np.clip(values, lower, upper)
-    return command, labels, names[behavior]
+def atomic_json(path, value):
+    temporary = path.with_suffix(path.suffix+'.tmp')
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False)+'\n')
+    temporary.replace(path)
 
 
-############################################################################
-# PARALLEL SIM CONFIG
-############################################################################
-
-@dataclass
-class ParallelSimConfig:
-
-    # simulation parameters
-    batch_size: int                            # number of parallel environments
-    seed: int                                  # random seed
-    
-    # model and policy paths
-    xml_path: str                              # path to MuJoCo XML
-    policy_path: str                           # path to .pt checkpoint
-    sim_dt_des: float = None                   # desired sim timestep (None = use XML default)
-    robot_config: G1Config = None              # robot config (Kp, Kd, etc.)
-    
-    # logging
-    log_dtype: torch.dtype = torch.float32     # data type for logging
-    log_hz: float = None                       # logging rate [Hz], must divide the sim rate (None = every sim step)
-
-    # initial state bounds (if None, defaults to robot config default pose and zero velocity)
-    q_lb: np.ndarray = None                    # lower bound on initial qpos, shape (nq,)
-    q_ub: np.ndarray = None                    # upper bound on initial qpos, shape (nq,)
-    v_lb: np.ndarray = None                    # lower bound on initial qvel, shape (nv,)
-    v_ub: np.ndarray = None                    # upper bound on initial qvel, shape (nv,)
-
-    # cmd randomization: resample per-env cmd uniformly from [cmd_lb, cmd_ub], 
-    cmd_zoh_steps: int = None                  # control queries per ZOH window (defaults to new command at every policy query)
-    cmd_lb: np.ndarray = None                  # cmd sample lower bound, shape (3,); clipped to [-cmd_scale, +cmd_scale]; default = -cmd_scale
-    cmd_ub: np.ndarray = None                  # cmd sample upper bound, shape (3,); clipped to [-cmd_scale, +cmd_scale]; default = +cmd_scale
-    command_profile: str = "zoh"               # original uniform ZOH, or expanded profiles
-    profile_weights: tuple = PROFILE_WEIGHTS
+def save_archive(path, values):
+    temporary = path.with_suffix('.npz.partial')
+    with zipfile.ZipFile(temporary, 'w', compression=zipfile.ZIP_DEFLATED,
+                         compresslevel=1, allowZip64=True) as archive:
+        for key, value in values.items():
+            with archive.open(key+'.npy', 'w', force_zip64=True) as stream:
+                np.lib.format.write_array(stream, np.asarray(value), allow_pickle=False)
+    temporary.replace(path)
 
 
-############################################################################
-# PARALLEL SIM CLASS
-############################################################################
+@wp.kernel
+def pd_torque(q: wp.array2d(dtype=wp.float32), v: wp.array2d(dtype=wp.float32),
+              action: wp.array2d(dtype=wp.float32), target: wp.array(dtype=wp.float32),
+              scale: wp.array(dtype=wp.float32), kp: wp.array(dtype=wp.float32),
+              kd: wp.array(dtype=wp.float32), ctrl: wp.array2d(dtype=wp.float32)):
+    b, j = wp.tid()
+    ctrl[b, j] = kp[j]*(action[b, j]*scale[j]+target[j]-q[b, 7+j])-kd[j]*v[b, 6+j]
+
 
 class ParallelSim:
-    """Parallel G1 rollout using MuJoCo Warp + PyTorch policy."""
-
-    def __init__(self, config: ParallelSimConfig):
-
-        # use GPU for simulation and policy inference
-        self.device = torch.device("cuda:0")
-
-        # config parameters
-        self.batch_size = config.batch_size
-        self.log_dtype = config.log_dtype
-        self.command_profile = config.command_profile
-        self.profile_weights = config.profile_weights
-        self.profile_rng = np.random.default_rng(config.seed)
-        if self.batch_size < 1 or self.command_profile not in ("zoh", "mixed", "standing_focus", *COMMAND_PROFILES):
-            raise ValueError("positive batch_size and a recognized command_profile are required")
-
-        # random seed
-        seed = config.seed
-        self.rng = torch.Generator(device=self.device)
-        self.rng.manual_seed(seed)
-        print(f"Random seed: {seed}")
-
-        # robot config
-        self.robot_cfg = config.robot_config or G1Config()
-        self.nu = len(self.robot_cfg.Kp)  # 23
-
-        # PD gains and default positions on GPU
-        self.Kp = torch.tensor(self.robot_cfg.Kp, dtype=torch.float32, device=self.device)
-        self.Kd = torch.tensor(self.robot_cfg.Kd, dtype=torch.float32, device=self.device)
-        self.default_joint_pos = torch.tensor(
-            self.robot_cfg.default_joint_pos, dtype=torch.float32, device=self.device
-        )
-        self.action_scale = torch.tensor(
-            self.robot_cfg.action_scale, dtype=torch.float32, device=self.device
-        )
-        self.cmd_scale = torch.tensor(
-            self.robot_cfg.cmd_scale, dtype=torch.float32, device=self.device
-        )  # (3,) clamp limit for cmd sample bounds (default box = ±cmd_scale)
-
-        # per-dim cmd sample bounds (clipped to [-cmd_scale, +cmd_scale])
-        if config.cmd_lb is None:
-            cmd_lb_t = -self.cmd_scale.clone()
-        else:
-            cmd_lb_t = torch.tensor(
-                np.asarray(config.cmd_lb, dtype=np.float32),
-                dtype=torch.float32, device=self.device,
-            )
-            if cmd_lb_t.shape != (3,):
-                raise ValueError(f"cmd_lb must have shape (3,), got {tuple(cmd_lb_t.shape)}")
-        if config.cmd_ub is None:
-            cmd_ub_t = +self.cmd_scale.clone()
-        else:
-            cmd_ub_t = torch.tensor(
-                np.asarray(config.cmd_ub, dtype=np.float32),
-                dtype=torch.float32, device=self.device,
-            )
-            if cmd_ub_t.shape != (3,):
-                raise ValueError(f"cmd_ub must have shape (3,), got {tuple(cmd_ub_t.shape)}")
-        self.cmd_lb = torch.clamp(cmd_lb_t, -self.cmd_scale, +self.cmd_scale)
-        self.cmd_ub = torch.clamp(cmd_ub_t, -self.cmd_scale, +self.cmd_scale)
-        if not bool(torch.isfinite(self.cmd_lb).all() & torch.isfinite(self.cmd_ub).all()
-                    & (self.cmd_lb <= self.cmd_ub).all()):
-            raise ValueError("command bounds must be finite and ordered")
-
-        # writable (B, 3) cmd buffer — repeated rather than expanded so we can resample it
-        self.cmd = torch.tensor(
-            self.robot_cfg.cmd, dtype=torch.float32, device=self.device
-        ).unsqueeze(0).repeat(self.batch_size, 1).contiguous()  # (B, 3)
-        # None defaults to 1: resample cmd at every control query
-        self.cmd_zoh_steps = 1 if config.cmd_zoh_steps is None else int(config.cmd_zoh_steps)
-        if self.cmd_zoh_steps < 1:
-            raise ValueError("cmd_zoh_steps must be positive")
-
-        # timing
-        self.control_dt = self.robot_cfg.control_dt
-        self.gait_period = self.robot_cfg.gait_period
-
-        # load mujoco model and data
-        self.mj_model = mujoco.MjModel.from_xml_path(config.xml_path)
-        self.mj_data = mujoco.MjData(self.mj_model)
-
-        # override sim timestep if desired (this is the timestep used for physics integration)
-        if config.sim_dt_des is not None:
-            self.mj_model.opt.timestep = config.sim_dt_des
-        self.sim_dt = float(self.mj_model.opt.timestep)
-
-        # compute control decimation (number of sim steps per control step)
-        control_ratio = self.control_dt / self.sim_dt
-        if not math.isclose(control_ratio, round(control_ratio), rel_tol=0.0, abs_tol=1e-9):
-            raise ValueError(
-                f"sim_dt ({self.sim_dt}) must divide control_dt ({self.control_dt}) exactly."
-            )
-        self.decimation = int(round(control_ratio))
-
-        # compute log decimation (number of sim steps per logged sample)
-        log_hz = 1.0 / self.sim_dt if config.log_hz is None else config.log_hz
-        log_ratio = 1.0 / (log_hz * self.sim_dt) if log_hz > 0 else 0.0
-        if log_ratio < 1 or not math.isclose(log_ratio, round(log_ratio), rel_tol=0.0, abs_tol=1e-9):
-            raise ValueError(
-                f"log_hz ({log_hz}) must divide the sim rate ({1.0 / self.sim_dt:g} Hz) exactly."
-            )
-        self.log_decimation = int(round(log_ratio))
-        self.log_dt = self.log_decimation * self.sim_dt
-
-        # robot state size
-        self.nq = self.mj_model.nq  # 30  (7 base + 23 joints)
-        self.nv = self.mj_model.nv  # 29  (6 base + 23 joints)
-
-        # initial condition state bounds
-        default_q = np.zeros(self.nq, dtype=np.float32)
-        default_q[:7] = self.robot_cfg.default_base_pos
-        default_q[7:7 + self.nu] = self.robot_cfg.default_joint_pos
-        default_v = np.zeros(self.nv, dtype=np.float32)
-        q_lb = default_q if config.q_lb is None else np.asarray(config.q_lb, dtype=np.float32)
-        q_ub = default_q if config.q_ub is None else np.asarray(config.q_ub, dtype=np.float32)
-        v_lb = default_v if config.v_lb is None else np.asarray(config.v_lb, dtype=np.float32)
-        v_ub = default_v if config.v_ub is None else np.asarray(config.v_ub, dtype=np.float32)
-
-        # ensure that bounds have correct shape
-        if q_lb.shape != (self.nq,) or q_ub.shape != (self.nq,):
-            raise ValueError(f"q_lb and q_ub must each have shape ({self.nq},)")
-        if v_lb.shape != (self.nv,) or v_ub.shape != (self.nv,):
-            raise ValueError(f"v_lb and v_ub must each have shape ({self.nv},)")
-        
-        self.q_lb = torch.tensor(q_lb, dtype=torch.float32, device=self.device)
-        self.q_ub = torch.tensor(q_ub, dtype=torch.float32, device=self.device)
-        self.v_lb = torch.tensor(v_lb, dtype=torch.float32, device=self.device)
-        self.v_ub = torch.tensor(v_ub, dtype=torch.float32, device=self.device)
-
-        # set default initial state
-        default_base = self.robot_cfg.default_base_pos
-        default_joints = self.robot_cfg.default_joint_pos
-        self.mj_data.qpos[:7] = default_base
-        self.mj_data.qpos[7:7 + self.nu] = default_joints
-
-        # put model and data on GPU
-        with wp.ScopedDevice("cuda:0"):
-            self.wp_model = mjwarp.put_model(self.mj_model)
-            self.wp_data = mjwarp.put_data(
-                self.mj_model, self.mj_data, nworld=self.batch_size,
-                njmax=200, nconmax=200,
-            )
-
-        # zero-copy torch views into warp arrays
-        self.t_qpos = wp.to_torch(self.wp_data.qpos)        # (B, nq)
-        self.t_qvel = wp.to_torch(self.wp_data.qvel)        # (B, nv)
-        self.t_ctrl = wp.to_torch(self.wp_data.ctrl)        # (B, nu)
-        self.t_sensordata = wp.to_torch(self.wp_data.sensordata)  # (B, nsensordata)
-        self.t_time = wp.to_torch(self.wp_data.time)        # (B,)
-
-        print(f"MuJoCo Warp initialized: nq={self.nq}, nv={self.nv}, nu={self.nu}")
-        print(f"  sim_dt=[{self.sim_dt} sec]")
-        print(f"  control_dt=[{self.control_dt} sec]")
-        print(f"  control decimation=[{self.decimation}]")
-        print(f"  log_dt=[{self.log_dt} sec] (log decimation=[{self.log_decimation}])")
-        print(f"  batch_size=[{self.batch_size}]")
-
-        # load policy
-        self.policy = load_policy(config.policy_path, self.device)
-        print(f"Loaded policy from [{config.policy_path}].")
-
-    # ------------------------------------------------------------------ #
-    #  Observation
-    # ------------------------------------------------------------------ #
-
-    def build_observation(self, prev_action: torch.Tensor, sim_time: torch.Tensor) -> torch.Tensor:
-        """
-        Build the 80-dim observation vector from simulation state.
-
-        Args:
-            prev_action: (B, 23) previous policy output
-            sim_time:    (B,)    simulation time per env
-        Returns:
-            obs: (B, 80)
-        """
-        # from sensordata: pelvis gyro (body-frame angular velocity)
-        # sensor layout: torso_quat(4), torso_gyro(3), torso_acc(3),   [0:10]
-        #                pelvis_quat(4), pelvis_gyro(3), pelvis_acc(3) [10:20]
-        #                left_foot_touch(1), right_foot_touch(1)       [20:22]
-        omega_body = self.t_sensordata[:, 14:17]       # (B, 3)
-
-        # base quaternion for gravity projection
-        quat = self.t_qpos[:, 3:7]                     # (B, 4)
-        gravity = get_gravity_orientation_batch(quat)   # (B, 3)
-
-        # joint state
-        qpos_joints = self.t_qpos[:, 7:7 + self.nu]   # (B, 23)
-        qvel_joints = self.t_qvel[:, 6:6 + self.nu]   # (B, 23)
-
-        gait_phase = self.gait_phase(sim_time)
-
-        # joint position error
-        qj_err = qpos_joints - self.default_joint_pos  # (B, 23)
-
-        # [omega(3), gravity(3), cmd(3), phase(2), qj_err(23), dqj(23), prev_action(23)]
-        return torch.cat([omega_body, gravity, self.cmd, gait_phase,
-                          qj_err, qvel_joints, prev_action], dim=-1)
-
-    def gait_phase(self, sim_time):
-        """The unchanged policy clock, also recorded alongside the full state."""
-        phase = (sim_time % self.gait_period) / self.gait_period  # (B,)
-        two_pi = 2.0 * math.pi
-        gait_sin = torch.sin(two_pi * phase)   # (B,)
-        gait_cos = torch.cos(two_pi * phase)   # (B,)
-        gait_phase = torch.stack([gait_sin, gait_cos], dim=-1)  # (B, 2)
-
-        # zero gait phase when command is below threshold
-        cmd_norm = torch.norm(self.cmd, dim=-1)  # (B,)
-        standing = (cmd_norm < self.robot_cfg.stand_cmd_threshold)
-        gait_phase[standing] = 0.0
-
-        return gait_phase
-
-    # ------------------------------------------------------------------ #
-    #  PD Control
-    # ------------------------------------------------------------------ #
-
-    def compute_torque(self, action: torch.Tensor) -> torch.Tensor:
-        """
-        PD control: action → desired position → torque.
-
-        Args:
-            action: (B, 23) raw policy output
-        Returns:
-            tau: (B, 23)
-        """
-        qpos_des = action * self.action_scale + self.default_joint_pos
-        qpos_joints = self.t_qpos[:, 7:7 + self.nu]
-        qvel_joints = self.t_qvel[:, 6:6 + self.nu]
-        tau = self.Kp * (qpos_des - qpos_joints) + self.Kd * (0.0 - qvel_joints)
-        return tau
-
-    # ------------------------------------------------------------------ #
-    #  Initial Conditions
-    # ------------------------------------------------------------------ #
-
-    def sample_random_uniform_initial_conditions(self):
-        """
-        Sample initial conditions uniformly from configured q/v bounds.
-
-        Returns:
-            q0_batch: (B, nq) initial positions
-            v0_batch: (B, nv) initial velocities
-        """
-        B = self.batch_size
-
-        q_rand = torch.rand(B, self.nq, dtype=torch.float32, device=self.device, generator=self.rng)
-        v_rand = torch.rand(B, self.nv, dtype=torch.float32, device=self.device, generator=self.rng)
-
-        q0_batch = self.q_lb.unsqueeze(0) + (self.q_ub - self.q_lb).unsqueeze(0) * q_rand
-        v0_batch = self.v_lb.unsqueeze(0) + (self.v_ub - self.v_lb).unsqueeze(0) * v_rand
-
-        return q0_batch, v0_batch
-
-    # ------------------------------------------------------------------ #
-    #  Command Sampling
-    # ------------------------------------------------------------------ #
-
-    def _sample_cmd(self):
-        """Resample per-env cmd uniformly from box [cmd_lb, cmd_ub]."""
-        u = torch.rand(self.batch_size, 3, dtype=torch.float32,
-                       device=self.device, generator=self.rng)
-        self.cmd = self.cmd_lb.unsqueeze(0) + (self.cmd_ub - self.cmd_lb).unsqueeze(0) * u  # (B, 3)
-
-    # ------------------------------------------------------------------ #
-    #  Rollout
-    # ------------------------------------------------------------------ #
-
-    def rollout_policy_input(self, T: int):
-        """
-        Sample random ICs and run a policy rollout.
-
-        Args:
-            T: number of logged samples, incl. the initial state, log_dt apart
-        Returns:
-            q_log:   (B, T, nq) joint positions
-            v_log:   (B, T, nv) joint velocities
-            cmd_log: (B, T, 3)  per-env cmd in effect at each logged timestep
-        """
-        q0_batch, v0_batch = self.sample_random_uniform_initial_conditions()
-        return self._rollout_policy_input(q0_batch, v0_batch, T)
-
-    def _rollout_policy_input(self, q0_batch: torch.Tensor, v0_batch: torch.Tensor, T: int):
-        """Run the policy from given ICs for (T-1)*log_decimation sim steps, logging T samples.
-
-        Args:
-            q0_batch: (B, nq) initial positions
-            v0_batch: (B, nv) initial velocities
-            T:        number of logged samples, incl. the initial state
-        Returns:
-            q_log, v_log: (B, T, nq), (B, T, nv) joint positions, velocities (logged at log_dt)
-            cmd_log:      (B, T, 3) cmd active at each logged timestep
-        """
-        B = self.batch_size
-        if not isinstance(T, int) or T < 2:
-            raise ValueError("T must include at least two logged samples")
-        S = (T - 1) * self.log_decimation  # number of sim steps to take (T includes initial state)
-        queries = (S + self.decimation - 1) // self.decimation
-        schedule = None
-        if self.command_profile != "zoh":
-            schedule, labels, behaviors = make_command_schedule(
-                B, queries, self.cmd_zoh_steps, self.control_dt,
-                self.cmd_lb.cpu().numpy(), self.cmd_ub.cpu().numpy(), self.profile_rng,
-                self.command_profile, self.profile_weights,
-            )
-            schedule = torch.as_tensor(schedule, device=self.device)
-        else:
-            labels, behaviors = np.full(B, "zoh"), np.full(B, "uniform_box")
-
-        # reset data to default state
-        mjwarp.reset_data(self.wp_model, self.wp_data)
-
-        # set initial conditions from inputs
-        self.t_qpos[:] = q0_batch
-        self.t_qvel[:] = v0_batch
-
-        # run forward to initialize sensors/kinematics
-        with wp.ScopedDevice("cuda:0"):
-            mjwarp.forward(self.wp_model, self.wp_data)
-
-        # logging at log_dt
-        q_log = torch.zeros(B, T, self.nq, dtype=self.log_dtype, device=self.device)
-        v_log = torch.zeros(B, T, self.nv, dtype=self.log_dtype, device=self.device)
-        cmd_log = torch.zeros(B, T, 3, dtype=self.log_dtype, device=self.device)
-        # Additive diagnostics; preserve the public (q_log, v_log, cmd_log) return.
-        self.rollout_logs = {
-            name: torch.empty(B, count, width, dtype=self.log_dtype, device=self.device)
-            for name, count, width in (
-                ("prev_action_log", T, self.nu), ("gait_phase_log", T, 2),
-                ("foot_force_log", T, 2), ("policy_cmd_log", queries, 3),
-                ("policy_prev_action_log", queries, self.nu),
-                ("policy_action_log", queries, self.nu), ("policy_gait_phase_log", queries, 2),
-            )
-        }
-        self.rollout_logs["time_log"] = torch.empty(B, T, dtype=torch.float64, device=self.device)
-        self.rollout_logs["policy_time_log"] = torch.empty(B, queries, dtype=torch.float64, device=self.device)
-        self.profile_labels, self.behavior_labels = labels, behaviors
-
-        # sample initial cmd
-        if schedule is None:
-            self._sample_cmd()
-        else:
-            self.cmd[:] = schedule[:, 0]
-
-        # log initial state
-        q_log[:, 0, :] = self.t_qpos.to(self.log_dtype)
-        v_log[:, 0, :] = self.t_qvel.to(self.log_dtype)
-        cmd_log[:, 0, :] = self.cmd.to(self.log_dtype)
-
-        # initialize previous action
-        prev_action = torch.zeros(B, self.nu, dtype=torch.float32, device=self.device)
-        action = prev_action
-        self._log_memory(0, prev_action)
-
-        # main rollout loop
-        ctrl_query = 0
-        with wp.ScopedDevice("cuda:0"):
-            for step in range(S):
-                # update policy every decimation steps
-                if step % self.decimation == 0:
-                    # resample cmd on ZOH boundaries (skip query 0 — already sampled above)
-                    if schedule is not None:
-                        self.cmd[:] = schedule[:, ctrl_query]
-                    elif ctrl_query > 0 and ctrl_query % self.cmd_zoh_steps == 0:
-                        self._sample_cmd()
-
-                    sim_time = self.t_time  # (B,)
-                    obs = self.build_observation(prev_action, sim_time)
-                    self.rollout_logs["policy_time_log"][:, ctrl_query] = sim_time
-                    self.rollout_logs["policy_cmd_log"][:, ctrl_query] = self.cmd
-                    self.rollout_logs["policy_prev_action_log"][:, ctrl_query] = prev_action
-                    self.rollout_logs["policy_gait_phase_log"][:, ctrl_query] = obs[:, 9:11]
-                    action = self.policy(obs)  # (B, 23)
-                    self.rollout_logs["policy_action_log"][:, ctrl_query] = action
-                    prev_action = action
-                    ctrl_query += 1
-
-                # PD torque and physics step
-                tau = self.compute_torque(action)
-                self.t_ctrl[:] = tau
-                mjwarp.step(self.wp_model, self.wp_data)
-                # step() evaluates sensors BEFORE integration. Associate touch
-                # forces with the pre-step snapshot, not the new qpos/time.
-                if step % self.log_decimation == 0:
-                    self.rollout_logs["foot_force_log"][:, step // self.log_decimation] = self.t_sensordata[:, 20:22]
-
-                # log state every log_decimation sim steps
-                if (step + 1) % self.log_decimation == 0:
-                    k = (step + 1) // self.log_decimation
-                    q_log[:, k, :] = self.t_qpos.to(self.log_dtype)
-                    v_log[:, k, :] = self.t_qvel.to(self.log_dtype)
-                    cmd_log[:, k, :] = self.cmd.to(self.log_dtype)
-                    self._log_memory(k, prev_action)
-
-            # Only the terminal diagnostic needs another forward pass. No
-            # subsequent physics/policy step sees its solver or sensor state.
-            self.t_ctrl[:] = self.compute_torque(action)
-            mjwarp.forward(self.wp_model, self.wp_data)
-            self.rollout_logs["foot_force_log"][:, -1] = self.t_sensordata[:, 20:22]
-
-        return q_log, v_log, cmd_log
-
-    def _log_memory(self, index, previous_action):
-        self.rollout_logs["time_log"][:, index] = self.t_time
-        self.rollout_logs["prev_action_log"][:, index] = previous_action
-        self.rollout_logs["gait_phase_log"][:, index] = self.gait_phase(self.t_time)
-
-    def rollout_policy_input_x0(self, x0_batch: torch.Tensor, T: int):
-        """Run a policy rollout from a stacked state vector x0 = [q, v].
-
-        Args:
-            x0_batch: (B, nq+nv) initial states
-            T:        number of logged samples, incl. the initial state, log_dt apart
-        Returns:
-            q_log:   (B, T, nq) joint positions
-            v_log:   (B, T, nv) joint velocities
-            cmd_log: (B, T, 3)  cmd active at each timestep
-        """
-        q0_batch = x0_batch[:, :self.nq]
-        v0_batch = x0_batch[:, self.nq:self.nq + self.nv]
-        return self._rollout_policy_input(q0_batch, v0_batch, T)
-
-
-############################################################################
-# MAIN
-############################################################################
-
-if __name__ == "__main__":
-
-    # parse command-line args
-    parser = argparse.ArgumentParser(description="Generate G1 rollout datasets on the GPU.")
-    parser.add_argument("--log_hz", type=float, default=None, metavar="HZ",
-                        help="logging rate; must divide the sim rate (default: every sim step)")
-    parser.add_argument("--batch-size", type=int, default=1024)
-    parser.add_argument("--duration", type=float, default=1., help="trajectory length in seconds")
-    parser.add_argument("--datasets", type=int, default=20)
-    parser.add_argument("--seed", type=int, default=2)
-    parser.add_argument("--cmd-zoh-steps", type=int, default=50, help="policy queries per command segment")
-    parser.add_argument("--command-profile", choices=("zoh", "mixed", "standing_focus", *COMMAND_PROFILES), default="zoh")
-    parser.add_argument("--profile-weights", type=float, nargs=5, default=PROFILE_WEIGHTS,
-                        metavar="W", help="constant, multi-step, smooth, multisine, reversal proportions")
-    parser.add_argument("--command-scale", type=float, default=1., help="fraction of existing policy command limits (0, 1]")
-    parser.add_argument("--initial-joint-jitter", type=float, default=None,
-                        help="joint-position perturbation in radians, with half as much base-height and twice as much velocity variation; defaults to 0.02 for standing_focus, zero otherwise")
-    parser.add_argument("--output-dir", type=Path, help="override the default data/data destination")
-    args = parser.parse_args()
-    if args.batch_size < 1 or args.datasets < 1 or not np.isfinite(args.duration) or args.duration <= 0:
-        parser.error("batch size, datasets, and duration must be positive")
-    if not 0 < args.command_scale <= 1 or args.cmd_zoh_steps < 1:
-        parser.error("command scale must be in (0, 1] and ZOH steps must be positive")
-    initial_jitter = args.initial_joint_jitter
-    if initial_jitter is None:
-        initial_jitter = .02 if args.command_profile == "standing_focus" else 0.
-    if not np.isfinite(initial_jitter) or initial_jitter < 0:
-        parser.error("initial joint jitter must be finite and nonnegative")
-    legacy_dir = Path(ROOT_DIR) / "data" / "data"
-
-    # print the device being used
-    print(f"CUDA device: {torch.cuda.get_device_name(0)}")
-
-    # paths
-    xml_path = os.path.join(ROOT_DIR, "models", "g1_23dof.xml")
-    policy_path = os.path.join(ROOT_DIR, "policy", "g1_23dof_vel.pt")
-
-    # rollout parameters
-    batch_size = args.batch_size
-    sim_dt_des = 0.002  # dt for simulation (too coarse causes sim instability) - DO NOT CHANGE!!
-    duration = args.duration  # old 1-second default retained; use longer rollouts for training windows
-
-    # number of datasets to generate
-    N_datasets = args.datasets
-
-    # cmd randomization: resample per-env cmd every N policy queries (None = resample every control query)
-    # at control_dt=0.02 s, 125 queries = 2.5 s of hold per ZOH window
-    cmd_zoh_steps = args.cmd_zoh_steps
-
-    # random /fixed seed
-    seed = args.seed
-    #seed = int(time.time())
-
-    # create the config for parallel sim
-    config = ParallelSimConfig(
-        batch_size=batch_size,
-        xml_path=xml_path,
-        policy_path=policy_path,
-        seed=seed,
-        sim_dt_des=sim_dt_des,
-        cmd_zoh_steps=cmd_zoh_steps,
-        log_hz=args.log_hz,
-        cmd_lb=-G1Config().cmd_scale * args.command_scale,
-        cmd_ub=G1Config().cmd_scale * args.command_scale,
-        command_profile=args.command_profile,
-        profile_weights=tuple(args.profile_weights),
-        **standing_initial_bounds(G1Config(), initial_jitter),
-    )
-
-    # create the rollout instance; T counts logged samples, incl. the initial state
-    r = ParallelSim(config)
-    T = int(round(duration / r.log_dt)) + 1
-    if T < 2 or not math.isclose((T-1)*r.log_dt, duration, abs_tol=1e-9):
-        parser.error("duration must be a positive multiple of the logging period")
-    metadata = dict(
-        schema_version=2, command_profile=args.command_profile,
-        initial_joint_jitter_rad=initial_jitter,
-        profile_weights=list(args.profile_weights),
-        cmd_lb=r.cmd_lb.cpu().tolist(), cmd_ub=r.cmd_ub.cpu().tolist(),
-        robot_config={key: value.tolist() if isinstance(value, np.ndarray) else value
-                      for key, value in vars(r.robot_cfg).items()},
-        initial_bounds={name: getattr(r, name).cpu().tolist() for name in ("q_lb", "q_ub", "v_lb", "v_ub")},
-        sha256={name: hashlib.sha256(Path(path).read_bytes()).hexdigest()
-                for name, path in (("model", xml_path), ("policy", policy_path), ("generator", __file__),
-                                   ("standing_commands", Path(ROOT_DIR) / "utils/standing_commands.py"))},
-        versions=dict(python=sys.version, numpy=np.__version__, torch=torch.__version__,
-                      mujoco=mujoco.__version__, mujoco_warp=mjwarp.__version__, warp=wp.__version__),
-        device=torch.cuda.get_device_name(0), coordinates="world qpos; world linear/body angular qvel; body commands",
-        alignment="state/time/previous-action sampled before the next query; cmd_log is the incoming held command; policy_cmd_log is outgoing at policy_time_log",
-        contact="left/right foot touch forces evaluated at the logged state (pre-integration); contact flag is force > 0",
-    )
-
-    # function to rollout and save full-order + ROM datasets,
-    # returns time it took to complete the rollout (excluding saving time)
-    def rollout_and_save_dataset(save_path, rom_save_path, label):
-
-        print(f"\nGenerating {label}...")
-
-        t0 = time.time()
-        rng_state = r.rng.get_state().cpu().numpy()
-        profile_rng_state = json.dumps(r.profile_rng.bit_generator.state)
-        q_log, v_log, cmd_log = r.rollout_policy_input(T)
+    def __init__(self, batch, config):
+        self.batch, self.config = batch, config
+        self.device = torch.device('cuda:0')
+        wp.config.kernel_cache_dir = str(ROOT/'reports/walk_warp_cache')
+        wp.init()
+        self.stream = wp.Stream('cuda:0')
+        self.torch_stream = wp.stream_to_torch(self.stream)
+        self.policy = WalkingActor(POLICY_PATH, config['policy_threads'])
+        self.cfg = G1Config().configure(self.policy.meta)
+        self.nu = self.policy.nu
+        self.model = mujoco.MjModel.from_xml_path(str(XML_PATH))
+        self.model.opt.timestep = .002
+        joints = [self.model.joint(self.model.actuator_trnid[i, 0]).name for i in range(self.model.nu)]
+        if joints != self.policy.meta['joint_names']: raise ValueError('Robot/ONNX joint order mismatch')
+        self.gyro = int(self.model.sensor('pelvis_imu_gyro_sensor').adr[0])
+        self.quat = int(self.model.sensor('pelvis_imu_quat_sensor').adr[0])
+        initial = mujoco.MjData(self.model)
+        initial.qpos[:7], initial.qpos[7:] = self.cfg.default_base_pos, self.cfg.home_joint_pos
+        mujoco.mj_forward(self.model, initial)
+        self.q0 = torch.tensor(initial.qpos, dtype=torch.float32, device=self.device)
+        self.default, self.scale, self.kp, self.kd = [torch.tensor(value, device=self.device)
+            for value in [self.cfg.default_joint_pos, self.cfg.action_scale, self.cfg.Kp, self.cfg.Kd]]
+        self.action = torch.zeros((batch, self.nu), device=self.device)
         torch.cuda.synchronize()
-        rollout_time = time.time() - t0
-        print(f"Rollout time: {rollout_time:.3f}s")
+        with wp.ScopedDevice('cuda:0'), wp.ScopedStream(self.stream):
+            self.wm = mw.put_model(self.model)
+            self.wd = mw.put_data(self.model, initial, nworld=batch, njmax=300, nconmax=200)
+            self.q, self.v, self.sensors = [wp.to_torch(value) for value in
+                                            [self.wd.qpos, self.wd.qvel, self.wd.sensordata]]
+            self.inputs = [self.wd.qpos, self.wd.qvel, wp.from_torch(self.action),
+                wp.from_torch(self.default), wp.from_torch(self.scale), wp.from_torch(self.kp),
+                wp.from_torch(self.kd), self.wd.ctrl]
+            self.physics_interval()
+            torch.cuda.synchronize()
+            with wp.ScopedCapture(stream=self.stream) as capture: self.physics_interval()
+            self.graph = capture.graph
+        print(f'Walking simulator ready: batch={batch}, GPU={torch.cuda.get_device_name(0)}', flush=True)
 
-        q_log_np = q_log.cpu().numpy()
-        v_log_np = v_log.cpu().numpy()
-        cmd_log_np = cmd_log.cpu().numpy()
-        extra_logs = {name: values.cpu().numpy() for name, values in r.rollout_logs.items()}
-        extra_logs["foot_contact_log"] = extra_logs["foot_force_log"] > 0.
-        provenance = dict(
-            command_profile_labels=r.profile_labels, locomotion_labels=r.behavior_labels,
-            generation_metadata=json.dumps(metadata), dataset_index=i+1,
-            torch_rng_state_before=rng_state, profile_rng_state_before=profile_rng_state,
-        )
+    def physics_interval(self):
+        for _ in range(10):
+            wp.launch(pd_torque, dim=(self.batch, self.nu), inputs=self.inputs)
+            mw.step(self.wm, self.wd)
 
-        # derive ROM state: q_rom = [px, py, theta] (world frame),
-        # v_rom = [vx, vy, omega_z] (body frame, matches body-frame cmd input)
-        q_rom_log_np = q_to_rom(q_log_np)              # (B, T, 3)
-        v_rom_log_np = v_to_rom(q_log_np, v_log_np)    # (B, T, 3)
+    def rollout(self, program, seed):
+        b, queries, _ = program['commands'].shape
+        if b != self.batch: raise ValueError('Program batch mismatch')
+        rng = torch.Generator(device=self.device).manual_seed(seed)
+        def uniform(shape, radius):
+            return (2*torch.rand(shape, generator=rng, device=self.device)-1)*radius
+        q0 = self.q0[None].repeat(b, 1)
+        yaw = uniform((b,), self.config['init_yaw_range'])
+        q0[:, 3], q0[:, 6] = torch.cos(yaw/2), torch.sin(yaw/2)
+        q0[:, :2] += uniform((b, 2), self.config['init_xy_range'])
+        q0[:, 7:] += uniform((b, self.nu), self.config['init_joint_noise'])
+        v0 = torch.zeros((b, self.nu+6), device=self.device)
+        v0[:, 6:] = uniform((b, self.nu), self.config['init_joint_velocity'])
+        tracker = SpatialTracker(program, q0.cpu().numpy())
+        qlog = torch.empty((b, queries+1, self.nu+7), device=self.device)
+        vlog = torch.empty((b, queries+1, self.nu+6), device=self.device)
+        actions = torch.empty((b, queries, self.nu), device=self.device)
+        sensors = torch.empty((b, queries, 6), device=self.device)
+        phases = torch.empty((b, queries, 2), device=self.device)
+        commands = np.empty_like(program['commands'])
+        targets = np.zeros((b, queries, 2), np.float32)
+        target_valid = np.zeros((b, queries), bool); reached = target_valid.copy()
+        initial_phase = torch.tensor(program['initial_phase'], device=self.device)
+        self.action.zero_()
+        started = time.monotonic()
+        torch.cuda.synchronize()
+        with torch.cuda.stream(self.torch_stream), wp.ScopedDevice('cuda:0'), wp.ScopedStream(self.stream):
+            mw.reset_data(self.wm, self.wd)
+            self.q.copy_(q0); self.v.copy_(v0)
+            mw.forward(self.wm, self.wd)
+            qlog[:, 0], vlog[:, 0] = self.q, self.v
+            for k in range(queries):
+                command = program['commands'][:, k].copy()
+                if len(tracker.rows):
+                    command, targets[:, k], target_valid[:, k], reached[:, k] = tracker.update(command, self.q.cpu().numpy(), k)
+                commands[:, k] = command
+                cmd = torch.as_tensor(command, device=self.device)
+                angle = 2*np.pi*((initial_phase+k) % 30).double()/30
+                phase = torch.stack([angle.sin(), angle.cos()], -1).float()
+                phase *= (torch.linalg.vector_norm(cmd, dim=-1) >= .1)[:, None]
+                sensor = torch.cat([self.sensors[:, self.gyro:self.gyro+3],
+                    get_gravity_orientation_batch(self.sensors[:, self.quat:self.quat+4])], -1)
+                obs = torch.cat([sensor, cmd, phase, self.q[:, 7:]-self.default, self.v[:, 6:], self.action], -1)
+                self.action.copy_(self.policy(obs))
+                actions[:, k], sensors[:, k], phases[:, k] = self.action, sensor, phase
+                wp.capture_launch(self.graph, stream=self.stream)
+                qlog[:, k+1], vlog[:, k+1] = self.q, self.v
+                if (k+1) % 500 == 0:
+                    print(f'sim={(k+1)*.02:.0f}s elapsed={time.monotonic()-started:.1f}s', flush=True)
+        torch.cuda.synchronize()
+        return dict(q_log=qlog.cpu().numpy(), v_log=vlog.cpu().numpy(),
+            policy_action_log=actions.cpu().numpy(), policy_sensor_log=sensors.cpu().numpy(),
+            policy_gait_phase_log=phases.cpu().numpy(), policy_cmd_log=commands,
+            initial_phase_step=program['initial_phase'].astype(np.int16),
+            waypoint_target_log=targets, waypoint_target_valid=target_valid, waypoint_reached_log=reached,
+            episode_ids=program['episode_ids'], command_profile_labels=program['profile_labels'],
+            command_profile_parameters=program['profile_parameters'],
+            sim_dt=np.array(.002), control_dt=np.array(.02), motion_period_frames=np.array(30),
+            stand_cmd_threshold=np.array(.1), policy_kind=np.array('mlp'),
+            policy_state_names=np.array([], dtype=str), joint_names=np.array(self.policy.meta['joint_names']),
+            policy_metadata=np.array(json.dumps(self.policy.meta)),
+            policy_log_schema=np.array('g1_walk_collection_compact_v1'),
+            coordinate_conventions=np.array('q position: world; quaternion: world wxyz; v linear: world; v angular: body; '
+                'command: effective body twist after deployment cmd_scale; command[k] drives state[k] to state[k+1]; '
+                'clock advances during standing; phase masked at norm(command)<0.1'))
 
-        print(f"  q_log:       {q_log_np.shape}")
-        print(f"  v_log:       {v_log_np.shape}")
-        print(f"  cmd_log:     {cmd_log_np.shape}")
-        print(f"  q_rom_log:   {q_rom_log_np.shape}")
-        print(f"  v_rom_log:   {v_rom_log_np.shape}")
 
-        # full-order save
-        np.savez(
-            save_path,
-            sim_dt=float(r.sim_dt),
-            control_dt=float(r.control_dt),
-            log_dt=float(r.log_dt),
-            batch_size=int(batch_size),
-            T=int(T),
-            N_datasets=int(N_datasets),
-            cmd_zoh_steps=int(cmd_zoh_steps),
-            seed=int(seed),
-            q_log=q_log_np,
-            v_log=v_log_np,
-            cmd_log=cmd_log_np,
-            **extra_logs, **provenance,
-        )
-        print(f"  Saved full-order to: {save_path}")
+def expand_log(data):
+    """Reconstruct repeated channels from the compact archive without policy replay."""
+    result = dict(data)
+    q, v, actions, command = [data[key] for key in ['q_log', 'v_log', 'policy_action_log', 'policy_cmd_log']]
+    batch, queries, joints = actions.shape
+    previous = np.concatenate([np.zeros((batch, 1, joints), np.float32), actions[:, :-1]], 1)
+    frames = (data['initial_phase_step'][:, None]+np.arange(queries)) % 30
+    angle = frames.astype(np.float64)*(2*np.pi/30)
+    clock = np.stack([np.sin(angle), np.cos(angle)], -1).astype(np.float32)
+    terminal = (frames[:, -1]+1) % 30
+    terminal_angle = terminal.astype(np.float64)*(2*np.pi/30)
+    times = np.broadcast_to(np.arange(queries+1)*.02, (batch, queries+1))
+    metadata = json.loads(str(data['policy_metadata']))
+    obs = np.concatenate([data['policy_sensor_log'], command, data['policy_gait_phase_log'],
+        q[:, :-1, 7:]-np.asarray(metadata['default_joint_pos'], np.float32), v[:, :-1, 6:], previous], -1)
+    result.update(policy_q_log=q[:, :-1], policy_v_log=v[:, :-1], policy_time_log=times[:, :-1],
+        time_log=times, policy_prev_action_log=previous, policy_obs_log=obs, policy_phase_step_log=frames,
+        policy_clock_log=clock, terminal_q=q[:, -1], terminal_v=v[:, -1], terminal_time=times[:, -1],
+        terminal_prev_action=actions[:, -1], terminal_phase_step=terminal,
+        terminal_clock=np.stack([np.sin(terminal_angle), np.cos(terminal_angle)], -1).astype(np.float32),
+        terminal_control_aligned=np.ones(batch, bool))
+    return result
 
-        # ROM save
-        np.savez(
-            rom_save_path,
-            sim_dt=float(r.sim_dt),
-            control_dt=float(r.control_dt),
-            log_dt=float(r.log_dt),
-            batch_size=int(batch_size),
-            T=int(T),
-            N_datasets=int(N_datasets),
-            cmd_zoh_steps=int(cmd_zoh_steps),
-            seed=int(seed),
-            q_rom_log=q_rom_log_np,
-            v_rom_log=v_rom_log_np,
-            cmd_log=cmd_log_np,
-            **provenance,
-        )
-        print(f"  Saved ROM to:        {rom_save_path}")
 
-        return rollout_time
+def audit(data, policy):
+    for key, value in data.items():
+        if np.issubdtype(value.dtype, np.floating) and not np.isfinite(value).all():
+            raise ValueError(f'Nonfinite log: {key}')
+    expanded = expand_log(data)
+    command = validate_commands(data['policy_cmd_log'])
+    q, v = data['q_log'], data['v_log']
+    np.testing.assert_allclose(np.linalg.norm(q[..., 3:7], axis=-1), 1., atol=2e-5)
+    expected_phase = expanded['policy_clock_log']*(np.linalg.norm(command, axis=-1) >= .1)[..., None]
+    np.testing.assert_allclose(data['policy_gait_phase_log'], expected_phase, atol=1e-6, rtol=0)
+    queries = command.shape[1]
+    if q.shape != (len(command), queries+1, 36) or v.shape != (len(command), queries+1, 35):
+        raise ValueError('Physical states must include exactly one aligned terminal sample')
+    for k in sorted({0, queries//3, 2*queries//3, queries-1}):
+        replay = policy(expanded['policy_obs_log'][:, k].copy())
+        np.testing.assert_array_equal(replay, data['policy_action_log'][:, k])
+    qw, qx, qy, qz = np.moveaxis(q[..., 3:7], -1, 0)
+    roll = np.arctan2(2*(qw*qx+qy*qz), 1-2*(qx*qx+qy*qy))
+    pitch = np.arcsin(np.clip(2*(qw*qy-qz*qx), -1, 1))
+    healthy = (q[..., 2] >= .5) & (abs(roll) <= .8) & (abs(pitch) <= .8)
+    valid = np.logical_and.accumulate(healthy, axis=1)[:, :-1] & healthy[:, 1:]
+    data['valid_transition_mask'] = valid
+    modes = behavior(command)
+    adjacent = valid[:, :-1] & valid[:, 1:]
+    changed = adjacent & (modes[:, 1:] != modes[:, :-1])
+    matrix = np.zeros((9, 9), np.int64)
+    np.add.at(matrix, (modes[:, :-1][changed], modes[:, 1:][changed]), 1)
+    starts = adjacent & (modes[:, :-1] == 0) & (modes[:, 1:] != 0)
+    stops = adjacent & (modes[:, :-1] != 0) & (modes[:, 1:] == 0)
+    speed = world_to_body(q[:, :-1, 3:7], v[:, :-1, :3])
+    settled = (np.linalg.norm(speed[..., :2], axis=-1) < .1) & (abs(v[:, :-1, 5]) < .1)
+    delta = abs(np.diff(command, axis=1))
+    smooth = adjacent & (delta.max(-1) > 1e-7) & (delta.max(-1) <= .05)
+    error = np.linalg.norm(data['waypoint_target_log']-q[:, :-1, :2], axis=-1)
+    tracking = data['waypoint_target_valid'] & valid
+    return dict(episodes=len(q), transitions=int(valid.size), valid_transitions=int(valid.sum()),
+        failed_episodes=int((~valid.all(1)).sum()), height_falls=int((q[..., 2] < .45).any(1).sum()),
+        profiles=dict(Counter(data['command_profile_labels'].tolist())), directed_transitions=matrix.tolist(),
+        behavior_counts=np.bincount(modes[valid], minlength=9).tolist(), starts=int(starts.sum()), stops=int(stops.sum()),
+        settled_restarts=int((starts & settled[:, 1:]).sum()), unsettled_restarts=int((starts & ~settled[:, 1:]).sum()),
+        smooth_varying_pairs=int(smooth.sum()), initial_phase_counts=np.bincount(data['initial_phase_step'], minlength=30).tolist(),
+        restart_phase_counts=np.bincount(expanded['policy_phase_step_log'][:, 1:][starts], minlength=30).tolist(),
+        maximum_abs_commands=abs(command).max(axis=(0, 1)).tolist(), minimum_base_height=float(q[..., 2].min()),
+        waypoint_targets_reached=int((data['waypoint_reached_log'] & valid).sum()),
+        command_bin_counts=[np.histogram(command[..., axis][valid], bins=np.linspace(-limit, limit, 21))[0].tolist()
+                            for axis, limit in enumerate([.5, .5, 1.])],
+        tracking_samples=int(tracking.sum()), tracking_squared_error_sum=float((error[tracking]**2).sum()),
+        below_threshold_nonzero_samples=int(((np.linalg.norm(command, axis=-1) < .1) & command.any(-1) & valid).sum()))
 
-    # Profile-specific files stay separate, but match the training config's
-    # g1_23dof_data_*.npz glob in data/data by default.
 
-    tot_time = 0.0
-    save_dir = str(args.output_dir or legacy_dir)
-    os.makedirs(save_dir, exist_ok=True)
-    # Never overwrite an existing full-order OR ROM recording, including ZOH.
-    for number in range(1, N_datasets+1):
-        for target in dataset_paths(save_dir, args.command_profile, batch_size, T, cmd_zoh_steps, seed, number):
-            if target.exists() or target.is_symlink():
-                raise FileExistsError(f"refusing to overwrite existing recording: {target}")
+def aggregate(entries):
+    stats = [entry['audit'] for entry in entries]
+    sums = ['episodes', 'transitions', 'valid_transitions', 'failed_episodes', 'height_falls', 'starts', 'stops',
+            'settled_restarts', 'unsettled_restarts', 'smooth_varying_pairs', 'waypoint_targets_reached',
+            'tracking_samples', 'tracking_squared_error_sum', 'below_threshold_nonzero_samples']
+    result = {key: sum(item[key] for item in stats) for key in sums}
+    for key in ['directed_transitions', 'behavior_counts', 'initial_phase_counts', 'restart_phase_counts', 'command_bin_counts']:
+        result[key] = np.sum([item[key] for item in stats], axis=0).tolist()
+    result['profiles'] = dict(sum((Counter(item['profiles']) for item in stats), Counter()))
+    result['maximum_abs_commands'] = np.max([item['maximum_abs_commands'] for item in stats], axis=0).tolist()
+    result['minimum_base_height'] = min(item['minimum_base_height'] for item in stats)
+    return result
 
-    for i in range(N_datasets):
-        save_path, rom_save_path = dataset_paths(
-            save_dir, args.command_profile, batch_size, T, cmd_zoh_steps, seed, i+1,
-        )
 
-        tot_time += rollout_and_save_dataset(
-            save_path,
-            rom_save_path,
-            f"dataset {i+1}/{N_datasets}",
-        )
-    print(f"\nFinished generating {N_datasets} datasets.")
-    print(f"Total rollout time: {tot_time:.1f}s")
-    print(f"Total trajectories: {N_datasets * batch_size}")
+def quality(stats, config, phase):
+    errors = []
+    if stats['failed_episodes']/stats['episodes'] > config['maximum_failure_fraction']: errors.append('Too many failed episodes')
+    if stats['valid_transitions']/stats['transitions'] < config['minimum_valid_fraction']: errors.append('Too few valid transitions')
+    if 'feedback' not in phase:
+        if set(PROFILES)-stats['profiles'].keys(): errors.append('Missing motion profiles')
+        for key in ['starts', 'stops', 'settled_restarts', 'unsettled_restarts', 'waypoint_targets_reached', 'below_threshold_nonzero_samples']:
+            if not stats[key]: errors.append('Missing '+key)
+        if stats['smooth_varying_pairs'] < .15*stats['transitions']: errors.append('Insufficient smooth excitation')
+    if phase == 'full':
+        if np.asarray(stats['directed_transitions'])[~np.eye(9, dtype=bool)].min() < config['minimum_directed_transition_count']:
+            errors.append('Insufficient coverage of all 72 directed transitions')
+        for key in ['initial_phase_counts', 'restart_phase_counts', 'behavior_counts']:
+            if min(stats[key]) == 0: errors.append('Coverage gap: '+key)
+    if 'feedback' in phase:
+        rms = np.sqrt(stats['tracking_squared_error_sum']/max(1, stats['tracking_samples']))
+        if rms > .5: errors.append(f'Feedback path RMS error too large: {rms:.3f} m')
+    return dict(passed=not errors, failures=errors, valid_fraction=stats['valid_transitions']/stats['transitions'])
+
+
+def worker(root, phase, index, config, provenance):
+    physical = config['gpus'][index]
+    if physical not in (1, 2) or os.getenv('CUDA_VISIBLE_DEVICES') != str(physical):
+        raise ValueError('Worker must be isolated to physical GPU1 or GPU2')
+    torch.set_num_threads(config['policy_threads'])
+    feedback = 'feedback' in phase
+    pilot = phase.startswith('pilot')
+    batch = config['pilot_batch_size'] if pilot else config['feedback_batch_size'] if feedback else config['batch_size']
+    queries = round((config['feedback_duration_s'] if feedback else config['duration_s'])/.02)
+    count = 1 if pilot else config['feedback_shards'] if feedback else config['shards']
+    indices = [0] if pilot else range(index, count, 2)
+    directory = root/phase; directory.mkdir(exist_ok=True)
+    fingerprint = hashlib.sha256(json.dumps(dict(config=config, provenance=provenance, phase=phase), sort_keys=True).encode()).hexdigest()
+    sim = None
+    for shard in indices:
+        path = directory/f'g1_29dof_walk_data_{shard:05d}.npz'
+        sidecar = path.with_suffix('.json')
+        if path.exists() and sidecar.exists():
+            entry = json.loads(sidecar.read_text())
+            if entry['fingerprint'] != fingerprint or digest(path) != entry['sha256']: raise ValueError(f'Shard changed: {path}')
+            continue
+        if shutil.disk_usage(root).free < config['minimum_free_gb']*1e9+2*batch*queries*460:
+            raise OSError('Insufficient disk space; completed shards are resumable')
+        if sim is None: sim = ParallelSim(batch, config)
+        offset = (2_000_000 if feedback else 1_000_000) if pilot else (100_000 if feedback else 0)+shard*batch
+        program = make_program(batch, queries, seed=config['seed'], offset=offset, feedback=feedback)
+        started = time.monotonic()
+        print(f'{phase} shard {shard} starting on physical GPU{physical}', flush=True)
+        data = sim.rollout(program, config['seed']+offset)
+        data.update(trajectory_ids=np.array([f"{config['collection_id']}:{phase}:{identity}" for identity in program['episode_ids']]),
+                    policy_sha256=np.array(provenance['policy_sha256']), model_sha256=np.array(provenance['model_sha256']),
+                    physical_gpu_index=np.array(physical), rollout_seed=np.array(config['seed']+offset),
+                    collection_fingerprint=np.array(fingerprint))
+        stats = audit(data, sim.policy)
+        save_archive(path, data)
+        entry = dict(filename=path.name, sha256=digest(path), bytes=path.stat().st_size,
+                     fingerprint=fingerprint, physical_gpu=physical, elapsed_s=time.monotonic()-started, audit=stats)
+        atomic_json(sidecar, entry)
+        print(f"SAVED {path.name}: {stats['valid_transitions']}/{stats['transitions']} valid, "
+              f"{stats['failed_episodes']} failed episodes, {entry['bytes']} bytes", flush=True)
+        del data, program
+        gc.collect()
+
+
+def provenance_snapshot(root):
+    sources = ['policy/actor.py', 'policy/config.py', 'utils/walk_commands.py',
+               'utils/math_utils.py', 'sim/parallel/parallel_sim.py']
+    models = sorted((ROOT/'models/g1_29dof').rglob('*'))
+    hashes = {str(path.relative_to(ROOT)): digest(path) for path in models if path.is_file()}
+    for name in sources:
+        target = root/'source_snapshot'/name; target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists() and digest(target) != digest(ROOT/name): raise ValueError('Source snapshot changed: '+name)
+        if not target.exists(): shutil.copyfile(ROOT/name, target)
+    return dict(policy_sha256=digest(POLICY_PATH), model_sha256=digest(XML_PATH), model_files_sha256=hashes,
+                source_sha256={name:digest(ROOT/name) for name in sources},
+                upstream_commit='df89fe0464f470b27b3bda853ab3ecfec44b9727',
+                command_limits=[.5, .5, 1.], deployment_cmd_scale=[.5, .5, 1.],
+                command_convention='effective policy twist after upstream cmd_scale; no additional multiplication',
+                model_description='Exact deployment MODE11 robot and scene; active 29 joints; no backpack',
+                log_contract='Compact float32 physical states, actions, effective commands, exact IMU/phase policy inputs; '
+                             'all repeated channels reconstructed by expand_log; no resampling or quantization')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=ROOT/'data/data/walk_kcf_corpus_v1')
+    parser.add_argument('--phase', choices=['pilot', 'pilot_feedback', 'full', 'feedback', 'all'], default='all')
+    parser.add_argument('--worker', type=int)
+    args = parser.parse_args()
+    root = args.output.resolve(); root.mkdir(parents=True, exist_ok=True)
+    config_path = root/'collection_config.json'
+    if not config_path.exists(): atomic_json(config_path, DEFAULT)
+    config = json.loads(config_path.read_text())
+    if config['gpus'] != [1, 2]: raise ValueError('Only GPUs1/2 are authorized')
+    if args.worker is not None:
+        provenance = json.loads((root/'provenance.json').read_text())
+        worker(root, args.phase, args.worker, config, provenance)
+        return
+    lock = (root/'collection.lock').open('w')
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    preview = json.loads((ROOT/'reports/walk_policy_preview_v1.json').read_text())
+    if preview['fell'] or preview['policy_sha256'] != digest(POLICY_PATH): raise ValueError('A successful matching preview is required')
+    provenance = provenance_snapshot(root)
+    atomic_json(root/'provenance.json', provenance)
+    atomic_json(root/'runtime_environment.json', dict(python=sys.version, numpy=np.__version__, torch=torch.__version__,
+        mujoco=mujoco.__version__, warp=wp.__version__, physical_gpus=[1, 2],
+        onnx=__import__('onnx').__version__, onnxruntime=__import__('onnxruntime').__version__,
+        inference_providers=['CPUExecutionProvider'],
+        nvidia_smi=subprocess.check_output(['nvidia-smi', '--query-gpu=index,name,uuid,driver_version', '--format=csv'], text=True)))
+    phases = ['pilot', 'pilot_feedback', 'full', 'feedback'] if args.phase == 'all' else [args.phase]
+    status = dict(status='running', config=config, provenance=provenance)
+    jobs = []
+    try:
+        for phase in phases:
+            if phase in ('full', 'feedback'):
+                prerequisite = 'pilot_feedback' if phase == 'feedback' else 'pilot'
+                if not json.loads((root/prerequisite/'manifest.json').read_text())['quality']['passed']:
+                    raise ValueError('Matching pilot must pass before full collection')
+            jobs = []
+            for index in range(1 if phase.startswith('pilot') else 2):
+                log = (root/f'{phase}_gpu{config["gpus"][index]}.log').open('a')
+                env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(config['gpus'][index]), OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
+                job = subprocess.Popen([sys.executable, '-u', str(Path(__file__).resolve()), '--output', str(root),
+                    '--phase', phase, '--worker', str(index)], env=env, stdout=log, stderr=subprocess.STDOUT)
+                jobs.append((job, log))
+            status.update(phase=phase, workers=[job.pid for job, _ in jobs]); atomic_json(root/'run_status.json', status)
+            codes = [job.wait() for job, _ in jobs]
+            for _, log in jobs: log.close()
+            if any(codes): raise RuntimeError(f'{phase} worker failed: {codes}; inspect worker logs')
+            entries = [json.loads(path.read_text()) for path in sorted((root/phase).glob('g1_29dof_walk_data_*.json'))]
+            expected = 1 if phase.startswith('pilot') else config['feedback_shards'] if phase == 'feedback' else config['shards']
+            if len(entries) != expected: raise ValueError('Incomplete phase: '+phase)
+            stats = aggregate(entries); result = quality(stats, config, phase)
+            manifest = dict(status='complete' if result['passed'] else 'quality_failed', phase=phase, totals=stats,
+                            quality=result, config=config, provenance=provenance, shards=entries,
+                            bytes=sum(entry['bytes'] for entry in entries))
+            atomic_json(root/phase/'manifest.json', manifest)
+            status.update(totals=stats, quality=result); atomic_json(root/'run_status.json', status)
+            if not result['passed']: raise RuntimeError(str(result['failures']))
+            print(f"{phase} COMPLETE: {stats['episodes']} episodes, {stats['valid_transitions']} valid transitions", flush=True)
+        status['status'] = 'complete' if args.phase == 'all' else args.phase+'_complete'
+        atomic_json(root/'run_status.json', status)
+    except BaseException as error:
+        status.update(status='failed', error=str(error)); atomic_json(root/'run_status.json', status)
+        for job, log in jobs:
+            if job.poll() is None: job.terminate()
+            log.close()
+        raise
+
+
+if __name__ == '__main__': main()

@@ -8,6 +8,10 @@
 import argparse
 import contextlib
 import math
+import hashlib
+import json
+from pathlib import Path
+import subprocess
 import os
 import sys
 import threading
@@ -21,8 +25,7 @@ import mujoco.viewer
 import zmq
 
 # repo root: ROBOT_SIM_ROOT_DIR from the conda env, else three levels up from this file
-ROOT_DIR = os.getenv("ROBOT_SIM_ROOT_DIR",
-                     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+ROOT_DIR = str(Path(__file__).resolve().parents[2])
 sys.path.insert(0, ROOT_DIR)
 from policy.actor import load_policy
 from policy.config import G1Config
@@ -30,8 +33,8 @@ from utils.math_utils import gravity_from_quat, q_to_rom, v_to_rom
 from utils.zmq_utils import CMD_PORT, STATE_PORT, bind_pub, bind_sub, pack_state, unpack_twist
 
 # GLOBAL VARIABLES
-XML_PATH = os.path.join(ROOT_DIR, "models", "g1_23dof.xml")
-POLICY_PATH = os.path.join(ROOT_DIR, "policy", "g1_23dof_vel.pt")
+XML_PATH = os.path.join(ROOT_DIR, "models/g1_29dof/g1_29dof_mode11_scene.xml")
+POLICY_PATH = os.path.join(ROOT_DIR, "policy/g1_29dof_vel.onnx")
 SIM_DT = 0.002      # [s] physics timestep
 LOG_HZ = 100.0      # [Hz] default logging rate; must divide the sim rate exactly
 RENDER_HZ = 50.0    # [Hz] visual rendering frequency
@@ -142,19 +145,26 @@ class Simulation:
     def __init__(self, xml_path: str, policy_path: str, sim_dt: float, robot_cfg: G1Config = None,
                  headless: bool = False, log_name: str = None, log_hz: float = LOG_HZ):
         # config and run options
-        self.cfg = robot_cfg or G1Config()
+        self.policy = load_policy(policy_path)
+        self.policy_path, self.xml_path = Path(policy_path), Path(xml_path)
+        self.cfg = (robot_cfg or G1Config()).configure(self.policy.meta)
         self.nu = len(self.cfg.Kp)
         self.headless = headless
         self.log_name = log_name     # run name; the log goes to data/data/<log_name>/
 
         # model and data
         self.model = load_model(xml_path)
+        joints = [self.model.joint(self.model.actuator_trnid[i, 0]).name for i in range(self.model.nu)]
+        if joints != self.policy.meta['joint_names'] or self.model.nq != 7+self.nu:
+            raise ValueError('Robot joint order differs from the ONNX export')
         self.model.opt.timestep = sim_dt
         self.data = mujoco.MjData(self.model)
         
         # pelvis gyro's slot in sensordata, looked up by name
         gyro_adr = self.model.sensor("pelvis_imu_gyro_sensor").adr[0]
         self.gyro_slice = slice(gyro_adr, gyro_adr + 3)
+        quat_adr = self.model.sensor('pelvis_imu_quat_sensor').adr[0]
+        self.quat_slice = slice(quat_adr, quat_adr+4)
         self.pelvis_id = self.model.body("pelvis").id
 
         # physics steps per policy query
@@ -172,7 +182,6 @@ class Simulation:
 
         # policy
         self.device = torch.device("cpu")
-        self.policy = load_policy(policy_path, self.device)
         self.cmd_scale = np.asarray(self.cfg.cmd_scale, dtype=np.float32)
         self.default_j = np.asarray(self.cfg.default_joint_pos, dtype=np.float32)
         self.reset()
@@ -182,7 +191,7 @@ class Simulation:
         
         # robot at the nominal pose, at rest
         self.data.qpos[:7] = self.cfg.default_base_pos
-        self.data.qpos[7:7 + self.nu] = self.cfg.default_joint_pos
+        self.data.qpos[7:7 + self.nu] = self.cfg.home_joint_pos
         self.data.qvel[:] = 0.0
         self.data.time = 0.0
         
@@ -193,6 +202,7 @@ class Simulation:
         self.action = self.prev_action.copy()
         self.n_steps = 0   # physics steps since reset, to pace logging
         self.log_q, self.log_v, self.log_cmd = [], [], []
+        self.policy_logs = []
         
         # recompute kinematics and sensors for the new state
         mujoco.mj_forward(self.model, self.data)
@@ -200,24 +210,25 @@ class Simulation:
     # COMMAND
 
     def set_cmd(self, cmd: np.ndarray):
-        """Body-frame [vx, vy, wz], clipped to the policy's training range."""
+        """Effective body-frame [vx, vy, wz], clipped to collection limits."""
         self.cmd = np.clip(np.asarray(cmd, dtype=np.float32), -self.cmd_scale, self.cmd_scale)
 
     # POLICY
 
     def build_observation(self) -> torch.Tensor:
-        """80-dim policy observation, in the exact layout the policy was trained on."""
+        """ONNX observation order; commands are the effective deployment twists."""
         
         d = self.data
         
         # sensor readings, cast to float32 as in training
         omega = d.sensordata[self.gyro_slice].astype(np.float32)
-        gravity = gravity_from_quat(d.qpos[3:7].astype(np.float32))
+        gravity = gravity_from_quat(d.sensordata[self.quat_slice].astype(np.float32))
         qpos_j = d.qpos[7:7 + self.nu].astype(np.float32)
         qvel_j = d.qvel[6:6 + self.nu].astype(np.float32)
 
         # gait clock from sim time, zeroed below stand_cmd_threshold
-        phase = (d.time % self.cfg.gait_period) / self.cfg.gait_period
+        period = round(self.cfg.gait_period/self.cfg.control_dt)
+        phase = (self.n_steps // self.decimation) % period / period
         gait_phase = np.array([math.sin(2.0 * math.pi * phase), math.cos(2.0 * math.pi * phase)],
                               dtype=np.float32)
         if np.linalg.norm(self.cmd) < self.cfg.stand_cmd_threshold:
@@ -229,16 +240,19 @@ class Simulation:
             gravity,                    # 3:6
             self.cmd,                   # 6:9
             gait_phase,                 # 9:11
-            qpos_j - self.default_j,    # 11:34
-            qvel_j,                     # 34:57
-            self.prev_action,           # 57:80
+            qpos_j - self.default_j,
+            qvel_j,
+            self.prev_action,
         ]).astype(np.float32)
         return torch.from_numpy(obs).unsqueeze(0).to(self.device)
 
     def policy_step(self):
         """One policy query; the action is held until the next one."""
         # run the policy; the action also feeds the next observation
-        self.action = self.policy(self.build_observation()).squeeze(0).cpu().numpy().astype(np.float32)
+        observation = self.build_observation()
+        self.action = self.policy(observation).squeeze(0).cpu().numpy().astype(np.float32)
+        if self.log_name is not None or getattr(self, 'preview', False):
+            self.policy_logs.append(observation[0].cpu().numpy().copy())
         self.prev_action = self.action
 
     # PHYSICS
@@ -432,7 +446,7 @@ class Simulation:
         # one folder per run under data/data/, next to parallel_sim's datasets
         out_dir = os.path.join(ROOT_DIR, "data", "data", self.log_name)
         os.makedirs(out_dir, exist_ok=True)
-        full_path = os.path.join(out_dir, "g1_23dof_data.npz")
+        full_path = os.path.join(out_dir, "g1_29dof_walk_data.npz")
         rom_path = os.path.join(out_dir, "g1_rom_data.npz")
 
         # batch dimension of 1, matching parallel_sim's (B, T, dim)
@@ -443,15 +457,116 @@ class Simulation:
                     log_dt=float(self.log_dt))
 
         # full-order file, then reduced-order file
-        np.savez(full_path, q_log=q, v_log=v, cmd_log=cmd, **meta)
+        np.savez_compressed(full_path, q_log=q, v_log=v, cmd_log=cmd,
+                            policy_obs_log=np.asarray(self.policy_logs, np.float32)[None],
+                            policy_sha256=hashlib.sha256(self.policy_path.read_bytes()).hexdigest(),
+                            policy_metadata=json.dumps(self.policy.meta), **meta)
         np.savez(rom_path, q_rom_log=q_to_rom(q), v_rom_log=v_to_rom(q, v), cmd_log=cmd, **meta)
         print(f"Saved {q.shape[1]} samples at {1.0 / self.log_dt:g} Hz to {out_dir}/ "
-              "(g1_23dof_data.npz, g1_rom_data.npz).")
+              "(g1_29dof_walk_data.npz, g1_rom_data.npz).")
 
 
 ############################################################################
 # MAIN
 ############################################################################
+
+DEMO = [(2., (0, 0, 0), 'stand'), (6., (.25, 0, 0), 'slow forward'),
+        (6., (.5, 0, 0), 'forward'), (3., (0, 0, 0), 'stop'),
+        (5., (-.35, 0, 0), 'backward'), (5., (0, .3, 0), 'left sideways'),
+        (5., (0, -.3, 0), 'right sideways'), (6., (.35, 0, .5), 'curve'),
+        (4., (0, 0, 1.), 'pivot left'), (4., (0, 0, -1.), 'pivot right'),
+        (4., (.08, 0, 0), 'below standing threshold'),
+        (4., (.12, 0, 0), 'above standing threshold'), (3., (0, 0, 0), 'final stop')]
+
+
+def demo_command(t):
+    start = 0.
+    for seconds, command, label in DEMO:
+        if t < start+seconds-1e-8:
+            return np.array(command, np.float32), label
+        start += seconds
+    return np.zeros(3, np.float32), 'done'
+
+
+def run_preview(sim, output):
+    """Record a scripted physics preview, then render it for inspection."""
+    output = Path(output)
+    sim.preview = True
+    output.parent.mkdir(parents=True, exist_ok=True)
+    q, v, commands = [sim.data.qpos.copy()], [sim.data.qvel.copy()], []
+    label_previous = None
+    steps = round(sum(segment[0] for segment in DEMO)/sim.cfg.control_dt)
+    for k in range(steps):
+        command, label = demo_command(k*sim.cfg.control_dt)
+        if label != label_previous:
+            print(f'[{k*sim.cfg.control_dt:5.2f}s] {label}: {command.tolist()}', flush=True)
+            label_previous = label
+        sim.set_cmd(command)
+        sim.policy_step()
+        for _ in range(sim.decimation):
+            sim.step()
+        q.append(sim.data.qpos.copy()); v.append(sim.data.qvel.copy()); commands.append(sim.cmd.copy())
+        quat = sim.data.qpos[3:7]
+        upright = 1-2*(quat[1]**2+quat[2]**2)
+        if not np.isfinite(sim.data.qpos).all() or sim.data.qpos[2] < .45 or upright < .5:
+            raise RuntimeError(f'Preview failed at {sim.data.time:.2f}s; inspect model/configuration')
+    q, v = np.asarray(q, np.float32), np.asarray(v, np.float32)
+    commands = np.asarray(commands, np.float32)
+    np.savez_compressed(output.with_suffix('.npz'), q_log=q, v_log=v, cmd_log=commands,
+                        policy_obs_log=np.asarray(sim.policy_logs), control_dt=sim.cfg.control_dt)
+    from utils.math_utils import world_to_body
+    velocity = world_to_body(q[:-1, 3:7], v[:-1, :3])
+    twist = np.column_stack([velocity[:, :2], v[:-1, 5]])
+    times = np.arange(steps)*sim.cfg.control_dt
+    start, segments = 0., []
+    for seconds, command, label in DEMO:
+        selected = (times >= start+1.5) & (times < start+seconds)
+        segments.append(dict(label=label, effective_command=list(command),
+                             mean_measured_twist=twist[selected].mean(0).tolist()))
+        start += seconds
+    summary = dict(duration_s=steps*sim.cfg.control_dt, fell=False,
+                   minimum_base_height_m=float(q[:, 2].min()), segments=segments,
+                   policy_sha256=hashlib.sha256(sim.policy_path.read_bytes()).hexdigest(),
+                   model_sha256=hashlib.sha256(sim.xml_path.read_bytes()).hexdigest(),
+                   command_convention='effective policy twist; upstream joystick cmd_scale already applied')
+    output.with_suffix('.json').write_text(json.dumps(summary, indent=2)+'\n')
+    print(json.dumps(summary, indent=2), flush=True)
+    render_preview(sim, q, commands, output)
+
+
+def render_preview(sim, q, commands, output):
+    from PIL import Image, ImageDraw, ImageFont
+    sim.model.vis.global_.offwidth, sim.model.vis.global_.offheight = 960, 540
+    camera = mujoco.MjvCamera()
+    camera.azimuth, camera.elevation, camera.distance = 140., -18., 3.2
+    font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 21)
+    encoder = subprocess.Popen(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y',
+        '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '960x540', '-r', '25', '-i', '-',
+        '-an', '-c:v', 'libx264', '-preset', 'fast', '-crf', '21', '-pix_fmt', 'yuv420p',
+        '-movflags', '+faststart', str(output)], stdin=subprocess.PIPE)
+    try:
+        with mujoco.Renderer(sim.model, height=540, width=960) as renderer:
+            for t in np.arange(0., len(commands)*sim.cfg.control_dt, .04):
+                index = min(round(t/sim.cfg.control_dt), len(commands)-1)
+                sim.data.qpos[:] = q[index]
+                sim.cmd = commands[index]
+                mujoco.mj_forward(sim.model, sim.data)
+                camera.lookat[:] = [q[index, 0], q[index, 1], .8]
+                renderer.update_scene(sim.data, camera=camera)
+                image = Image.fromarray(renderer.render())
+                draw = ImageDraw.Draw(image)
+                draw.rectangle((0, 0, 960, 87), fill=(14, 22, 32))
+                _, label = demo_command(t)
+                draw.text((18, 10), f'G1 29-DoF walking | {label} | {t:5.2f} s', font=font)
+                draw.text((18, 45), f'Command: vx {sim.cmd[0]:+.2f}  vy {sim.cmd[1]:+.2f} m/s  yaw {sim.cmd[2]:+.2f} rad/s', font=font)
+                encoder.stdin.write(image.tobytes())
+                if abs(t-10.) < .001: image.save(output.with_suffix('.png'))
+                if round(t*25) % 250 == 0: print(f'Rendered {t:.0f}s', flush=True)
+    finally:
+        encoder.stdin.close()
+        code = encoder.wait()
+    if code: raise RuntimeError(f'ffmpeg failed: {code}')
+
 
 def main():
 
@@ -461,11 +576,17 @@ def main():
                         help="save the run to data/data/NAME/ when the sim exits")
     parser.add_argument("--log_hz", type=float, default=LOG_HZ, metavar="HZ",
                         help=f"logging rate; must divide the {1.0 / SIM_DT:g} Hz sim rate (default {LOG_HZ:g})")
+    parser.add_argument('--demo', action='store_true', help='scripted walking preview')
+    parser.add_argument('--headless', action='store_true')
+    parser.add_argument('--video', type=Path, default=Path(ROOT_DIR)/'reports/walk_policy_preview_v1.mp4')
     args = parser.parse_args()
 
     # build the sim and run until the viewer closes or Ctrl+C
     robot_cfg = G1Config()
-    sim = Simulation(XML_PATH, POLICY_PATH, SIM_DT, robot_cfg, log_name=args.log, log_hz=args.log_hz)
+    sim = Simulation(XML_PATH, POLICY_PATH, SIM_DT, robot_cfg, headless=args.headless, log_name=args.log, log_hz=args.log_hz)
+    if args.demo:
+        run_preview(sim, args.video)
+        return
     try:
         sim.run()
     except KeyboardInterrupt:

@@ -10,6 +10,7 @@ import os
 import sys
 import time
 import warnings
+from pathlib import Path
 from dataclasses import dataclass
 
 # third-party imports
@@ -17,8 +18,7 @@ import numpy as np
 import zmq
 
 # repo root: ROBOT_SIM_ROOT_DIR from the conda env, else three levels up from this file
-ROOT_DIR = os.getenv("ROBOT_SIM_ROOT_DIR",
-                     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+ROOT_DIR = str(Path(__file__).resolve().parents[2])
 sys.path.insert(0, ROOT_DIR)
 from policy.config import G1Config
 from utils.zmq_utils import CMD_PORT, STATE_PORT, connect_pub, connect_sub, pack_twist, unpack_state

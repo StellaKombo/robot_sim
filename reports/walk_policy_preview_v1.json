@@ -1,0 +1,179 @@
+{
+  "duration_s": 57.0,
+  "fell": false,
+  "minimum_base_height_m": 0.7457269430160522,
+  "segments": [
+    {
+      "label": "stand",
+      "effective_command": [
+        0,
+        0,
+        0
+      ],
+      "mean_measured_twist": [
+        0.005273891147226095,
+        0.0018924680771306157,
+        0.004467981867492199
+      ]
+    },
+    {
+      "label": "slow forward",
+      "effective_command": [
+        0.25,
+        0,
+        0
+      ],
+      "mean_measured_twist": [
+        0.21763107180595398,
+        0.006954943761229515,
+        -0.006734511815011501
+      ]
+    },
+    {
+      "label": "forward",
+      "effective_command": [
+        0.5,
+        0,
+        0
+      ],
+      "mean_measured_twist": [
+        0.45499229431152344,
+        -0.010057397186756134,
+        -0.009792366065084934
+      ]
+    },
+    {
+      "label": "stop",
+      "effective_command": [
+        0,
+        0,
+        0
+      ],
+      "mean_measured_twist": [
+        0.012471918016672134,
+        -0.00046023339382372797,
+        0.000597373116761446
+      ]
+    },
+    {
+      "label": "backward",
+      "effective_command": [
+        -0.35,
+        0,
+        0
+      ],
+      "mean_measured_twist": [
+        -0.29350072145462036,
+        0.014953140169382095,
+        -0.026759754866361618
+      ]
+    },
+    {
+      "label": "left sideways",
+      "effective_command": [
+        0,
+        0.3,
+        0
+      ],
+      "mean_measured_twist": [
+        -0.004253525752574205,
+        0.2631845474243164,
+        -0.05261113867163658
+      ]
+    },
+    {
+      "label": "right sideways",
+      "effective_command": [
+        0,
+        -0.3,
+        0
+      ],
+      "mean_measured_twist": [
+        -0.013606090098619461,
+        -0.22013208270072937,
+        -0.0034877508878707886
+      ]
+    },
+    {
+      "label": "curve",
+      "effective_command": [
+        0.35,
+        0,
+        0.5
+      ],
+      "mean_measured_twist": [
+        0.32148614525794983,
+        -0.012640303932130337,
+        0.4003099203109741
+      ]
+    },
+    {
+      "label": "pivot left",
+      "effective_command": [
+        0,
+        0,
+        1.0
+      ],
+      "mean_measured_twist": [
+        -0.03542983904480934,
+        0.049521587789058685,
+        0.9349064230918884
+      ]
+    },
+    {
+      "label": "pivot right",
+      "effective_command": [
+        0,
+        0,
+        -1.0
+      ],
+      "mean_measured_twist": [
+        -0.037359319627285004,
+        0.03869538754224777,
+        -0.9207238554954529
+      ]
+    },
+    {
+      "label": "below standing threshold",
+      "effective_command": [
+        0.08,
+        0,
+        0
+      ],
+      "mean_measured_twist": [
+        0.0033131795935332775,
+        -0.0007947519770823419,
+        0.00298678339459002
+      ]
+    },
+    {
+      "label": "above standing threshold",
+      "effective_command": [
+        0.12,
+        0,
+        0
+      ],
+      "mean_measured_twist": [
+        0.10619799047708511,
+        0.02480306103825569,
+        -0.010044685564935207
+      ]
+    },
+    {
+      "label": "final stop",
+      "effective_command": [
+        0,
+        0,
+        0
+      ],
+      "mean_measured_twist": [
+        -0.00025958253536373377,
+        0.001305057667195797,
+        -0.011902648955583572
+      ]
+    }
+  ],
+  "policy_sha256": "5b1aa771cf03b463ff5d477d9b8e19bbf8232d07d901b68f63b059edbdddcc15",
+  "command_convention": "effective policy twist; upstream joystick cmd_scale already applied",
+  "model_sha256": "593866d46223feaf4768a7fa91385c9653927473e489f5b46a8adfe303746377"
+}
