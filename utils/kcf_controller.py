@@ -16,8 +16,8 @@ from policy.config import G1Config
 from utils.g1_kcf_state import g1_closed_loop_state, g1_world_heading
 from utils.kcf_reference import PlanarReference
 
-# Reuse the validated native-103 walking backend alongside the shared ONNX
-# policy. Keep the research configuration and robot_sim execution here.
+# The structured walking predictor and optimizer live in KCF_MPC.
+# deploy_robot supplies the existing robot/policy assets only.
 KCF_ROOT = Path(ROOT_DIR) / "KCF_MPC"
 if str(KCF_ROOT) not in sys.path:
     sys.path.insert(0, str(KCF_ROOT))
@@ -31,17 +31,17 @@ from config.mpc_config import (
     get_default_mpc_config,
     resolve_mpc_model_config,
 )
-from kcf_mpc.mpc.mpc import create_mpc_controller
-from kcf_mpc.mpc.mpc_runtime import StartupGCFreeze
-from kcf_mpc.mpc.mpc_trace import MPCSolveTrace
-from kcf_mpc.mpc.tracking import TRACKING_LABELS
-from kcf_mpc.mpc.mpc_buffered import (
+from KCF_MPC.mpc.mpc import create_mpc_controller
+from KCF_MPC.mpc.mpc_runtime import StartupGCFreeze
+from KCF_MPC.mpc.mpc_trace import MPCSolveTrace
+from KCF_MPC.mpc.tracking import TRACKING_LABELS
+from KCF_MPC.mpc.mpc_buffered import (
     AsyncConsole,
     BufferedPlan,
     SingleSolveWorker,
     SolveRequest,
 )
-from kcf_mpc.mpc.mpc_handover import HandoverTiming, predict_handover_state
+from KCF_MPC.mpc.mpc_handover import HandoverTiming, predict_handover_state
 
 
 def _configure_cpu_affinity(cpus):
@@ -102,7 +102,7 @@ def resolve_mpc_settings(
 class KCFCommand(CommandSource):
     """Track a configured planar reference using the selected MPC predictor.
 
-    The optimizer and cost use deploy_robot/kcf_mpc; bounds and gains come
+    The optimizer, predictor, bounds and gains come
     from KCF_MPC/config/mpc_config.py.
     iCEM performs forward-only GPU population evaluation.
     """
@@ -244,9 +244,14 @@ class KCFCommand(CommandSource):
                 if not self.synchronous_feedback:
                     for steps in range(self.handover_timing.minimum,
                                        self.handover_timing.maximum + 1):
-                        predict_handover_state(
-                            self.mpc, initial, np.zeros((steps, 3), np.float32),
-                        )
+                        prefix = np.zeros((steps, 3), np.float32)
+                        if getattr(self.mpc, 'gpu_handover', False) is True:
+                            _, result = self.mpc.solve(initial, reference,
+                                preceding_command=np.zeros(3), prefix_controls=prefix)
+                            if not result.success:
+                                raise RuntimeError(f"GPU handover warmup failed: {result.message}")
+                        else:
+                            predict_handover_state(self.mpc, initial, prefix)
                 if not self.quiet:
                     print(
                         f"[MPC {self.solver_label} initialization] backend={self.backend_label} "
@@ -665,10 +670,13 @@ class KCFCommand(CommandSource):
                 if accepted and missed
                 else "accepted" if accepted else reason
             )
+            prediction_seconds = result.get('prediction_seconds', 0.)
+            prediction_timing = (f"{1000*prediction_seconds:.1f}ms"
+                                 if np.isfinite(prediction_seconds) else "included")
             self._console.write(
                 f"[MPC {self.solver_label}] t={outcome.request.state_time:.3f}s "
                 f"backend={self.backend_label} compute={1000*self.solve_time:.1f}ms "
-                f"predict={1000*result.get('prediction_seconds',0.):.1f}ms "
+                f"predict={prediction_timing} "
                 f"solve={1000*self.optimizer_time:.1f}ms iterations={result.get('nit', 'n/a')} "
                 f"request_latency={1000*result.get('request_latency_seconds',self.solve_time):.1f}ms "
                 f"evaluations={result.get('nfev', 'n/a')} status={status} "

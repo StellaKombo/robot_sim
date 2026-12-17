@@ -6,15 +6,22 @@
 /data/*
 !/data/*.py
 !/data/data/walking_si_star_comparison_20261125/videos
-/.pytest_cache/
-/.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.coverage
+.coverage.*
 /htmlcov/
 *.py[cod]
 *.log
+.DS_Store
 .env
 .env.*
 !.env.example
 .venv/
+venv/
+*-venv/
 # Regression tests stay on this machine, not in the shared checkout.
 /tests/
 /deploy_robot
